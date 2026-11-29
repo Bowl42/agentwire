@@ -1,0 +1,102 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request supersedes a run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Vet, tests and generated files
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The release agentwire is developed with; min-go below holds the
+      # module to the oldest go.mod allows.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.x"
+          cache-dependency-path: |
+            go.sum
+            tools/mwschema/go.sum
+            tools/wirebench/go.sum
+
+      # As CONTRIBUTING.md lists them.
+      - run: go vet ./...
+      - run: go test ./...
+      - name: tools/mwschema
+        working-directory: tools/mwschema
+        run: go vet ./... && go test ./...
+      - name: tools/wirebench
+        working-directory: tools/wirebench
+        run: go vet ./... && go test ./...
+
+      # The oracle comparison is one goroutine checking the schema validator
+      # against another, and takes minutes under the race detector; the
+      # step above runs it in full.
+      - name: Race tests
+        run: go test -race -skip '^TestAgreesWithTheOracle$' ./...
+
+      - name: go mod tidy
+        run: |
+          go mod tidy -diff
+          (cd tools/mwschema && go mod tidy -diff)
+          (cd tools/wirebench && go mod tidy -diff)
+
+      # The schemas, the conformance vectors and the protobuf mapping, as
+      # schema/README.md and the generators say to regenerate them.
+      - name: Generated files are current
+        run: |
+          python3 tools/schema/gen.py schema
+          python3 tools/conformance/gen.py conformance/vectors
+          python3 tools/conformance/gen_codecs.py conformance/codecs
+          go run ./tools/protogen
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "generated files are stale: run the generators and commit what they write" >&2
+            exit 1
+          fi
+
+  min-go:
+    name: Go vet on the oldest Go go.mod allows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - run: go vet ./...
+
+  govulncheck:
+    name: govulncheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.x"
+          cache: false
+
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
