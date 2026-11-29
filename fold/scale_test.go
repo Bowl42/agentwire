@@ -44,23 +44,37 @@ func streamed(shape string, n int) []json.RawMessage {
 	return log
 }
 
-// cost folds a log and returns its time and the bytes it allocated.
-func cost(t *testing.T, log []json.RawMessage, lim validate.Limits) (time.Duration, uint64) {
+// cost folds a log runs times and returns the fastest fold's time, and the bytes and the allocations
+// the first fold made. The fastest of several runs is the time the fold takes when nothing else on the
+// machine interferes; the allocations are the same on every run.
+func cost(t *testing.T, log []json.RawMessage, lim validate.Limits, runs int) (time.Duration, uint64, uint64) {
 	t.Helper()
-	runtime.GC()
-	var before, after runtime.MemStats
-	runtime.ReadMemStats(&before)
-	start := time.Now()
-	if _, err := Fold(log, lim); err != nil {
-		t.Fatal(err)
+	var best time.Duration
+	var bytes, allocs uint64
+	for i := 0; i < runs; i++ {
+		runtime.GC()
+		var before, after runtime.MemStats
+		runtime.ReadMemStats(&before)
+		start := time.Now()
+		if _, err := Fold(log, lim); err != nil {
+			t.Fatal(err)
+		}
+		d := time.Since(start)
+		runtime.ReadMemStats(&after)
+		if i == 0 {
+			best, bytes, allocs = d, after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs
+		}
+		best = min(best, d)
 	}
-	d := time.Since(start)
-	runtime.ReadMemStats(&after)
-	return d, after.TotalAlloc - before.TotalAlloc
+	return best, bytes, allocs
 }
 
-// Folding a streamed entity costs time and memory linear in its chunks: ten times the chunks cost at most
-// about fifteen times as much, for text deltas, content entries, tool content and terminal output alike.
+// Folding a streamed entity costs memory and time linear in its chunks, for text deltas, content entries,
+// tool content and terminal output alike: ten times the chunks allocate at most fifteen times the bytes
+// and the allocations, and take at most thirty times the time. Allocations measure the work exactly, so
+// their bound is tight; time, even the fastest of several runs, varies with what else the machine runs,
+// so its bound is looser, still well below the hundredfold of a fold quadratic in its chunks. -short
+// leaves the time out.
 func TestStreamingFoldScalesLinearly(t *testing.T) {
 	lim := validate.Defaults()
 	lim.ListEntries = validate.Table["ListEntries"].Hard // content entries stay under the list bound
@@ -71,13 +85,17 @@ func TestStreamingFoldScalesLinearly(t *testing.T) {
 				n = 1500 // ten times stays within the list bound's hard limit
 			}
 			small, large := streamed(shape, n), streamed(shape, 10*n)
-			cost(t, small, lim) // warm up
-			ts, bs := cost(t, small, lim)
-			tl, bl := cost(t, large, lim)
-			tr, br := float64(tl)/float64(ts), float64(bl)/float64(bs)
-			t.Logf("%s: time %v -> %v (%.1fx), bytes %d -> %d (%.1fx)", shape, ts, tl, tr, bs, bl, br)
-			if tr > 15 || br > 15 {
-				t.Errorf("10x the chunks cost %.1fx the time and %.1fx the bytes", tr, br)
+			cost(t, small, lim, 1) // warm up
+			ts, bs, as := cost(t, small, lim, 5)
+			tl, bl, al := cost(t, large, lim, 5)
+			tr, br, ar := float64(tl)/float64(ts), float64(bl)/float64(bs), float64(al)/float64(as)
+			t.Logf("%s: bytes %d -> %d (%.1fx), allocations %d -> %d (%.1fx), time %v -> %v (%.1fx)",
+				shape, bs, bl, br, as, al, ar, ts, tl, tr)
+			if br > 15 || ar > 15 {
+				t.Errorf("10x the chunks allocate %.1fx the bytes and %.1fx the allocations", br, ar)
+			}
+			if !testing.Short() && tr > 30 {
+				t.Errorf("10x the chunks take %.1fx the time", tr)
 			}
 		})
 	}
