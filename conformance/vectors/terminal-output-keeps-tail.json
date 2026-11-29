@@ -1,0 +1,58 @@
+{
+  "description": "Terminal output over its bound keeps its tail and records the cut.",
+  "spec": [
+    "§20.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "terminal_update",
+        "terminalId": "n:x1",
+        "command": "make"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "terminal_output_chunk",
+        "terminalId": "n:x1",
+        "data": "0123456789abcdef"
+      }
+    }
+  ],
+  "limits": {
+    "Output": 8
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "terminal": {
+          "n:x1": {
+            "terminalId": "n:x1",
+            "command": "make",
+            "output": "89abcdef",
+            "truncated": [
+              {
+                "field": "output",
+                "originalBytes": 16
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

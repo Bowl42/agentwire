@@ -1,0 +1,69 @@
+{
+  "description": "A detail patch with another type is a conflict and is not applied.",
+  "spec": [
+    "§7.3"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "pending",
+        "detail": {
+          "type": "command",
+          "command": "ls"
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "detail": {
+          "type": "read",
+          "path": "/w/a"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "pending",
+            "detail": {
+              "type": "command",
+              "command": "ls"
+            },
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "toolCall",
+            "id": "n:c1"
+          }
+        ]
+      }
+    ]
+  }
+}

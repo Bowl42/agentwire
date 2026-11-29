@@ -1,0 +1,113 @@
+{
+  "description": "Ids evicted before a checkpoint stay dead after restoring: a later chunk for one is dropped, never recreating it.",
+  "spec": [
+    "§20.5",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cp2",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "f00b4673ee1be986b202e62136bb9fd4c98bc353ad5630ea630f7d20083323fc",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [
+            {
+              "kind": "message",
+              "id": "n:a9"
+            }
+          ],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "seq": "12",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a9",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "tail"
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Hi"
+                }
+              }
+            ],
+            "delivery": "prompt",
+            "deliveryState": "delivered",
+            "createdSeq": "2"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "resource_exhausted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:a9"
+          }
+        ]
+      }
+    ]
+  }
+}

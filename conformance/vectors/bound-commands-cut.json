@@ -1,0 +1,63 @@
+{
+  "description": "The session's commands are a display list, cut to their first entries (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "available_commands_update",
+        "availableCommands": [
+          {
+            "name": "c0",
+            "description": "d"
+          },
+          {
+            "name": "c1",
+            "description": "d"
+          },
+          {
+            "name": "c2",
+            "description": "d"
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "commands": [
+          {
+            "name": "c0",
+            "description": "d"
+          },
+          {
+            "name": "c1",
+            "description": "d"
+          }
+        ],
+        "truncated": [
+          {
+            "field": "commands",
+            "originalCount": 3
+          }
+        ]
+      },
+      "entities": {}
+    },
+    "losses": []
+  }
+}

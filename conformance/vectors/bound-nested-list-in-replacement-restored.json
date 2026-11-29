@@ -1,0 +1,105 @@
+{
+  "description": "A list inside a compaction's replacement is held to the list bound (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "99237dbc0dde4304d0643637429c262f7f495d471eae68e22d7a838acbcc20a8",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "compaction": {
+              "n:k1": {
+                "compactionId": "n:k1",
+                "status": "completed",
+                "replacement": [
+                  {
+                    "role": "user",
+                    "parts": [
+                      {
+                        "type": "text",
+                        "text": "a"
+                      },
+                      {
+                        "type": "text",
+                        "text": "b"
+                      },
+                      {
+                        "type": "text",
+                        "text": "c"
+                      }
+                    ]
+                  }
+                ],
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "compaction": {
+          "n:k1": {
+            "compactionId": "n:k1",
+            "status": "completed",
+            "createdSeq": "1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "replacement",
+                "bytes": 108,
+                "sha256": "a6d8a2ba5de8b17d76a5e078b8577d7ea03ce730b332c46bc463b515fb9dfb86"
+              }
+            ]
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "compaction",
+            "id": "n:k1"
+          }
+        ]
+      }
+    ]
+  }
+}

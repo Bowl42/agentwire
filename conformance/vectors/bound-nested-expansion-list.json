@@ -1,0 +1,83 @@
+{
+  "description": "A resource link's expansion is held to the list bound (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:m1",
+        "content": [
+          {
+            "kind": "resource_link",
+            "link": {
+              "uri": "file:///w/b",
+              "name": "b"
+            },
+            "delivery": "expanded",
+            "expansion": [
+              {
+                "type": "text",
+                "text": "1"
+              },
+              {
+                "type": "text",
+                "text": "2"
+              },
+              {
+                "type": "text",
+                "text": "3"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:m1": {
+            "messageId": "n:m1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "content",
+                "bytes": 183,
+                "sha256": "94db12450e2ba75fa0a1bdc9a6dbb94b379598c9cbc4cd025caa26a471800fbf"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:m1"
+          }
+        ]
+      }
+    ]
+  }
+}

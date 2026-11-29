@@ -1,0 +1,320 @@
+{
+  "description": "The model's call, what was presented for approval and what ran are kept apart: input stays what the model emitted and the history is rebuilt from it.",
+  "spec": [
+    "§7",
+    "§9",
+    "§9.1",
+    "§16.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Read a"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "name": "read",
+        "kind": "read",
+        "status": "pending",
+        "stepId": "n:s1",
+        "input": {
+          "path": "a.txt"
+        },
+        "modelPart": {
+          "type": "tool_call",
+          "tool_call": {
+            "id": "c1",
+            "name": "read",
+            "arguments": null
+          }
+        }
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r1",
+        "type": "permission",
+        "revision": 1,
+        "status": "pending",
+        "toolCallId": "n:c1",
+        "permission": {
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ],
+          "subject": {
+            "type": "tool_call",
+            "toolCallId": "n:c1"
+          }
+        },
+        "presentedInput": {
+          "path": "a.txt",
+          "limit": 10
+        },
+        "inputDigest": "6a9af9429bb1f18ebaad6b92d78a33d580aae3db5709729a51416d901b2d5fbc"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r1",
+        "status": "answered",
+        "answeredBy": "user",
+        "answer": {
+          "revision": 1,
+          "inputDigest": "6a9af9429bb1f18ebaad6b92d78a33d580aae3db5709729a51416d901b2d5fbc",
+          "outcome": "selected",
+          "optionId": "allow",
+          "updatedInput": {
+            "path": "b.txt",
+            "limit": 10
+          }
+        }
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "in_progress",
+        "dispatchedInput": {
+          "path": "b.txt",
+          "limit": 10
+        }
+      }
+    },
+    {
+      "seq": "8",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "toolCall",
+              "id": "n:c1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "9",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "completed",
+        "result": {
+          "call_id": "c1",
+          "content": [
+            {
+              "type": "text",
+              "text": "file text"
+            }
+          ]
+        },
+        "resultDelivery": "delivered"
+      }
+    },
+    {
+      "seq": "10",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "status": "completed",
+        "inputs": [
+          {
+            "ref": {
+              "kind": "toolCall",
+              "id": "n:c1"
+            }
+          }
+        ],
+        "output": [],
+        "turnId": "n:t1"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "name": "read",
+            "kind": "read",
+            "status": "completed",
+            "stepId": "n:s1",
+            "input": {
+              "path": "a.txt"
+            },
+            "modelPart": {
+              "type": "tool_call",
+              "tool_call": {
+                "id": "c1",
+                "name": "read",
+                "arguments": null
+              }
+            },
+            "dispatchedInput": {
+              "path": "b.txt",
+              "limit": 10
+            },
+            "result": {
+              "call_id": "c1",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "file text"
+                }
+              ]
+            },
+            "resultDelivery": "delivered",
+            "createdSeq": "4"
+          }
+        },
+        "request": {
+          "n:r1": {
+            "requestId": "n:r1",
+            "type": "permission",
+            "revision": 1,
+            "status": "answered",
+            "toolCallId": "n:c1",
+            "permission": {
+              "options": [
+                {
+                  "optionId": "allow",
+                  "name": "Allow",
+                  "kind": "allow_once"
+                }
+              ],
+              "subject": {
+                "type": "tool_call",
+                "toolCallId": "n:c1"
+              }
+            },
+            "presentedInput": {
+              "path": "a.txt",
+              "limit": 10
+            },
+            "inputDigest": "6a9af9429bb1f18ebaad6b92d78a33d580aae3db5709729a51416d901b2d5fbc",
+            "answeredBy": "user",
+            "answer": {
+              "revision": 1,
+              "inputDigest": "6a9af9429bb1f18ebaad6b92d78a33d580aae3db5709729a51416d901b2d5fbc",
+              "outcome": "selected",
+              "optionId": "allow",
+              "updatedInput": {
+                "path": "b.txt",
+                "limit": 10
+              }
+            },
+            "createdSeq": "5"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Read a"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "tool_call",
+              "tool_call": {
+                "id": "c1",
+                "name": "read",
+                "arguments": {
+                  "path": "a.txt"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "parts": [
+            {
+              "type": "tool_result",
+              "tool_result": {
+                "call_id": "c1",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "file text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

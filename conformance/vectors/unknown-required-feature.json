@@ -1,0 +1,59 @@
+{
+  "description": "A log requiring an unknown feature yields no authoritative state or projection.",
+  "spec": [
+    "§3.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [
+        "test.unknown-feature"
+      ]
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    }
+  ],
+  "expect": {
+    "authoritative": false,
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "required_feature"
+        },
+        {
+          "code": "not_authoritative"
+        }
+      ]
+    },
+    "losses": []
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "description": "A checkpoint whose part comes at or before its own asOfSeq claims a future position and is not usable.",
+  "spec": [
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpF",
+        "asOfSeq": "20",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "72b127e16f74790a99cb93d0042123730b4b46fcfe5ed88083521a68adc3425f",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "unreadable"
+      }
+    ]
+  }
+}

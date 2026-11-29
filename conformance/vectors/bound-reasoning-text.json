@@ -1,0 +1,70 @@
+{
+  "description": "A reasoning Part's text over the text bound is omitted (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "agent_thought",
+        "messageId": "n:r1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "reasoning",
+              "reasoning": {
+                "text": "yyyyyyyyyyyyyyyyyyyy"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "TextPart": 10
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:r1": {
+            "messageId": "n:r1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "content",
+                "bytes": 89,
+                "sha256": "07f49076547a69b9f0f9ab21566eb9c2f95c389070de7193ca8b759b850d4118"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:r1"
+          }
+        ]
+      }
+    ]
+  }
+}

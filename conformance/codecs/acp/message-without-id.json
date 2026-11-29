@@ -1,0 +1,52 @@
+{
+  "description": "Chunks without messageId get a derived id marked idAbsent, and are written back without one.",
+  "spec": [
+    "neutral.md §2.3",
+    "codecs.md §2.1",
+    "codecs.md §2.3"
+  ],
+  "in": [
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "a"
+            }
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "b"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expectLog": {
+    "entities": {
+      "message": {
+        "idPrefix": "d:",
+        "nativeIdAbsent": true
+      }
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "description": "Plans, usage, commands, modes, configuration and session info come back as they came.",
+  "spec": [
+    "codecs.md §2.2"
+  ],
+  "in": [
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "plan",
+            "entries": [
+              {
+                "content": "a",
+                "priority": "high",
+                "status": "pending"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "usage_update",
+            "used": 120,
+            "size": 1048576
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "available_commands_update",
+            "availableCommands": [
+              {
+                "name": "compact",
+                "description": "Compact"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "current_mode_update",
+            "currentModeId": "code"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "config_option_update",
+            "configOptions": [
+              {
+                "id": "model",
+                "name": "Model",
+                "type": "select",
+                "currentValue": "m2",
+                "options": [
+                  {
+                    "value": "m2",
+                    "name": "M2"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "session_info_update",
+            "title": "Slice"
+          }
+        }
+      }
+    }
+  ]
+}

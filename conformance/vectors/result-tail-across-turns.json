@@ -1,0 +1,184 @@
+{
+  "description": "A result that ends a turn is the input of a pending step whose turn is not known yet: it is the tail.",
+  "spec": [
+    "§5.4",
+    "§16.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Read a"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "name": "read",
+        "kind": "read",
+        "status": "pending",
+        "stepId": "n:s1",
+        "input": {
+          "path": "a.txt"
+        },
+        "modelPart": {
+          "type": "tool_call",
+          "tool_call": {
+            "id": "c1",
+            "name": "read",
+            "arguments": null
+          }
+        }
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "toolCall",
+              "id": "n:c1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "completed",
+        "result": {
+          "call_id": "c1",
+          "content": [
+            {
+              "type": "text",
+              "text": "file text"
+            }
+          ]
+        },
+        "resultDelivery": "delivered"
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "completed",
+        "stopReason": "end_turn"
+      }
+    },
+    {
+      "seq": "8",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "status": "pending",
+        "inputs": [
+          {
+            "ref": {
+              "kind": "toolCall",
+              "id": "n:c1"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Read a"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "tool_call",
+              "tool_call": {
+                "id": "c1",
+                "name": "read",
+                "arguments": {
+                  "path": "a.txt"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "parts": [
+            {
+              "type": "tool_result",
+              "tool_result": {
+                "call_id": "c1",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "file text"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

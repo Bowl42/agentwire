@@ -1,0 +1,71 @@
+{
+  "description": "Inline media over its bound (decoded) is omitted (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:m1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "image",
+              "media": {
+                "mime_type": "image/png",
+                "data": "aGVsbG8gd29ybGQh"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "InlineMedia": 8
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:m1": {
+            "messageId": "n:m1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "content",
+                "bytes": 101,
+                "sha256": "dea1ab0d2a4bce81b13b26ff4d2b0613e05aeb00566caa173e5ba6b6c630c0c4"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:m1"
+          }
+        ]
+      }
+    ]
+  }
+}

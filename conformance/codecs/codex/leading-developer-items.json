@@ -1,0 +1,122 @@
+{
+  "description": "Developer items before any other message are the system prompt in every batch: split between or after them, and with the file seen idle there, the log equals the whole read.",
+  "spec": [
+    "codecs.md §4.5",
+    "codecs.md §4.7"
+  ],
+  "rollout": [
+    {
+      "timestamp": "2026-11-27T10:00:00.000Z",
+      "type": "session_meta",
+      "payload": {
+        "id": "th_1",
+        "timestamp": "2026-11-27T10:00:00.000Z",
+        "cwd": "/w",
+        "originator": "test",
+        "cli_version": "0.0.0",
+        "source": "cli"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:01.000Z",
+      "type": "event_msg",
+      "payload": {
+        "type": "task_started",
+        "turn_id": "tu_1"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:02.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "developer",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "be brief"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:03.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "developer",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "and kind"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:04.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "hi"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:05.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "hello"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:06.000Z",
+      "type": "event_msg",
+      "payload": {
+        "type": "task_complete",
+        "turn_id": "tu_1"
+      }
+    }
+  ],
+  "splits": [
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      3
+    ],
+    [
+      4
+    ],
+    [
+      5
+    ],
+    [
+      6
+    ]
+  ],
+  "idleFlushes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "expect": "same-log"
+}

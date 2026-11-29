@@ -1,0 +1,73 @@
+{
+ "requests": [
+  {
+   "system": {
+    "blocks": 1,
+    "equalsSystemMessage": true
+   },
+   "tools": {
+    "count": 4,
+    "equalToolsAdded": true
+   },
+   "messages": [
+    {
+     "role": "user",
+     "blocks": [
+      {
+       "type": "text",
+       "entry": "2001b97e"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "system": {
+    "blocks": 1,
+    "equalsSystemMessage": true
+   },
+   "tools": {
+    "count": 4,
+    "equalToolsAdded": true
+   },
+   "messages": [
+    {
+     "role": "user",
+     "blocks": [
+      {
+       "type": "text",
+       "entry": "2001b97e"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "blocks": [
+      {
+       "type": "thinking",
+       "entry": "ff4a207a"
+      },
+      {
+       "type": "text",
+       "entry": "ff4a207a"
+      },
+      {
+       "type": "tool_use",
+       "entry": "ff4a207a"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "blocks": [
+      {
+       "type": "tool_result",
+       "entry": "82e429f2",
+       "contextEdit": "a7be5fcd"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

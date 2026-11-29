@@ -1,0 +1,80 @@
+{
+  "description": "A semantic field rejected as invalid leaves its entity incomplete, and the projection says so.",
+  "spec": [
+    "§3.2",
+    "§20.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": "not a list",
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    }
+  ],
+  "expect": {
+    "schemaInvalidEntries": [
+      2
+    ],
+    "state": {
+      "entities": {
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "delivery": "prompt",
+            "deliveryState": "delivered",
+            "incomplete": true,
+            "createdSeq": "2"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "incomplete_entity",
+          "ref": {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        }
+      ],
+      "messages": []
+    },
+    "losses": [
+      {
+        "kind": "invalid",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        ]
+      }
+    ]
+  }
+}

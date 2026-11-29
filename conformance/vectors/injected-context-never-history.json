@@ -1,0 +1,223 @@
+{
+  "description": "An injected context with content is kept in the state but never enters the messages, wherever it stands; it adds injected_context to unreported and leaves the projection complete.",
+  "spec": [
+    "§16.1",
+    "§16.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "injected_context_update",
+        "contextId": "n:x1",
+        "nativeType": "date",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Today is a synthetic day."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "status": "final",
+        "stepId": "n:s1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hello"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "message",
+              "id": "n:a1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "completed",
+        "stopReason": "end_turn"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "turn": {
+          "n:t1": {
+            "turnId": "n:t1",
+            "status": "completed",
+            "promptMessageId": "n:u1",
+            "stopReason": "end_turn",
+            "createdSeq": "1"
+          }
+        },
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Hi"
+                }
+              }
+            ],
+            "delivery": "prompt",
+            "deliveryState": "delivered",
+            "createdSeq": "2"
+          },
+          "n:a1": {
+            "messageId": "n:a1",
+            "status": "final",
+            "stepId": "n:s1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Hello"
+                }
+              }
+            ],
+            "createdSeq": "5"
+          }
+        },
+        "step": {
+          "n:s1": {
+            "stepId": "n:s1",
+            "turnId": "n:t1",
+            "status": "completed",
+            "output": [
+              {
+                "ref": {
+                  "kind": "message",
+                  "id": "n:a1"
+                }
+              }
+            ],
+            "createdSeq": "4"
+          }
+        },
+        "injectedContext": {
+          "n:x1": {
+            "contextId": "n:x1",
+            "nativeType": "date",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Today is a synthetic day."
+                }
+              }
+            ],
+            "createdSeq": "3"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hello"
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": [],
+      "unreported": [
+        "injected_context"
+      ]
+    },
+    "losses": []
+  }
+}

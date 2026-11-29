@@ -1,0 +1,101 @@
+{
+  "description": "Reasons restored from a checkpoint go through the same bound.",
+  "spec": [
+    "§20.6",
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "dcff35b48c3a3aa607bbd2c6b869875812b02064ebf2a04d0d31841fa660fc85",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [
+            {
+              "code": "unknown_update",
+              "ref": {
+                "kind": "message",
+                "id": "n:x1"
+              }
+            },
+            {
+              "code": "unknown_update",
+              "ref": {
+                "kind": "message",
+                "id": "n:x2"
+              }
+            },
+            {
+              "code": "unknown_update",
+              "ref": {
+                "kind": "message",
+                "id": "n:x3"
+              }
+            }
+          ],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "LossRecords": 1
+  },
+  "expect": {
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "unknown_update",
+          "ref": {
+            "kind": "message",
+            "id": "n:x1"
+          }
+        },
+        {
+          "code": "unknown_update"
+        }
+      ]
+    },
+    "losses": []
+  }
+}

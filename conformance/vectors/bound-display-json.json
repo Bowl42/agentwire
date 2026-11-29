@@ -1,0 +1,53 @@
+{
+  "description": "A raw output over the display bound becomes a JSON string of its head (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "completed",
+        "rawOutput": {
+          "out": "xxxxxxxxxxxxxxxxxxxx"
+        }
+      }
+    }
+  ],
+  "limits": {
+    "DisplayJSON": 10
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "completed",
+            "rawOutput": "{\"out\":\"xx",
+            "truncated": [
+              {
+                "field": "rawOutput",
+                "originalBytes": 30
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

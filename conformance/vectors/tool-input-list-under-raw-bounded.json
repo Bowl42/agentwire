@@ -1,0 +1,75 @@
+{
+  "description": "A list inside tool arguments is held to the list bound whatever its property name, raw and extra included.",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "pending",
+        "input": {
+          "raw": [
+            1,
+            2,
+            3
+          ],
+          "extra": {
+            "items": [
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "pending",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "input",
+                "bytes": 41,
+                "sha256": "156b3836a05f2061a9bc292d781956afea1c09b964a67c3ab6c1b5b888206deb"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "toolCall",
+            "id": "n:c1"
+          }
+        ]
+      }
+    ]
+  }
+}

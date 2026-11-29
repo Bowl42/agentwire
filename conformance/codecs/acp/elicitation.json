@@ -1,0 +1,75 @@
+{
+  "description": "elicitation/create is a pending question request (with the tool call that asked); the client's accepted content answers it.",
+  "spec": [
+    "codecs.md §2.2"
+  ],
+  "in": [
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "sess_1",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "ask me"
+            }
+          ],
+          "messageId": "u1"
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "e-1",
+        "method": "elicitation/create",
+        "params": {
+          "sessionId": "sess_1",
+          "toolCallId": "call_3",
+          "mode": "form",
+          "message": "Pick one",
+          "requestedSchema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "e-1",
+        "result": {
+          "action": "accept",
+          "content": {
+            "q": "a"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "stopReason": "end_turn"
+        }
+      }
+    }
+  ]
+}

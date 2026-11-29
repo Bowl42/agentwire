@@ -1,0 +1,127 @@
+{
+  "description": "Invalid input is rejected as narrowly as it can be: a bad id or a malformed update is rejected whole; a bad field is ignored alone.",
+  "spec": [
+    "§3.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "d:x",
+        "status": "pending"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "plan_entry_update",
+        "planId": "n:p1",
+        "entry": {
+          "content": "no id",
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "hi"
+            }
+          }
+        ],
+        "delivery": "sideways"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "user_message_chunk",
+        "messageId": "n:u1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "a"
+          }
+        },
+        "delta": {
+          "text": "b"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "schemaInvalidEntries": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "state": {
+      "entities": {
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "hi"
+                }
+              }
+            ],
+            "incomplete": true,
+            "createdSeq": "3"
+          }
+        },
+        "toolCall": {},
+        "plan": {}
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "invalid"
+      },
+      {
+        "kind": "invalid"
+      },
+      {
+        "kind": "invalid",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        ]
+      },
+      {
+        "kind": "invalid",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        ]
+      }
+    ]
+  }
+}

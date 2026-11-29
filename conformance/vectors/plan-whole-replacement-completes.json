@@ -1,0 +1,78 @@
+{
+  "description": "A whole replacement after entry operations states the full plan and makes it complete.",
+  "spec": [
+    "§10",
+    "§10.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "plan_entry_update",
+        "planId": "n:p1",
+        "entry": {
+          "id": "n:e1",
+          "content": "one",
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "plan_update",
+        "planId": "n:p1",
+        "type": "items",
+        "entries": [
+          {
+            "id": "n:e1",
+            "content": "one",
+            "status": "completed"
+          },
+          {
+            "id": "n:e2",
+            "content": "two",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "plan": {
+          "n:p1": {
+            "planId": "n:p1",
+            "type": "items",
+            "complete": true,
+            "entries": [
+              {
+                "id": "n:e1",
+                "content": "one",
+                "status": "completed"
+              },
+              {
+                "id": "n:e2",
+                "content": "two",
+                "status": "pending"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

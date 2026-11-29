@@ -1,0 +1,103 @@
+{
+  "description": "A tool call's display content is cut to its first items (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "pending",
+        "content": [
+          {
+            "type": "content",
+            "content": {
+              "kind": "part",
+              "part": {
+                "type": "text",
+                "text": "1"
+              }
+            }
+          },
+          {
+            "type": "content",
+            "content": {
+              "kind": "part",
+              "part": {
+                "type": "text",
+                "text": "2"
+              }
+            }
+          },
+          {
+            "type": "content",
+            "content": {
+              "kind": "part",
+              "part": {
+                "type": "text",
+                "text": "3"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "ToolContentItems": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "pending",
+            "content": [
+              {
+                "type": "content",
+                "content": {
+                  "kind": "part",
+                  "part": {
+                    "type": "text",
+                    "text": "1"
+                  }
+                }
+              },
+              {
+                "type": "content",
+                "content": {
+                  "kind": "part",
+                  "part": {
+                    "type": "text",
+                    "text": "2"
+                  }
+                }
+              }
+            ],
+            "truncated": [
+              {
+                "field": "content",
+                "originalCount": 3
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

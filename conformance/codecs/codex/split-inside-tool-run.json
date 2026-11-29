@@ -1,0 +1,114 @@
+{
+  "description": "A split between two unknown items that follow a tool output gives the same log as reading whole: the codec takes each unknown item's side from the run it continues, across batches.",
+  "spec": [
+    "codecs.md §4.7"
+  ],
+  "rollout": [
+    {
+      "timestamp": "2026-11-27T10:00:00.000Z",
+      "type": "session_meta",
+      "payload": {
+        "id": "th_1",
+        "timestamp": "2026-11-27T10:00:00.000Z",
+        "cwd": "/w",
+        "originator": "test",
+        "cli_version": "0.0.0",
+        "source": "cli"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:01.000Z",
+      "type": "turn_context",
+      "payload": {
+        "turn_id": "tu_1",
+        "cwd": "/w",
+        "approval_policy": "never",
+        "model": "test-model"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:02.000Z",
+      "type": "event_msg",
+      "payload": {
+        "type": "task_started",
+        "turn_id": "tu_1"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:03.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "read a"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:05.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "function_call",
+        "name": "shell",
+        "arguments": "{\"command\":[\"ls\"]}",
+        "call_id": "call_2"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:06.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "function_call_output",
+        "call_id": "call_2",
+        "output": "a b"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:07.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "test_future_item",
+        "data": {
+          "n": 1
+        }
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:08.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "test_future_item",
+        "data": {
+          "n": 2
+        }
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:09.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "ok"
+          }
+        ]
+      }
+    }
+  ],
+  "splits": [
+    [
+      6
+    ],
+    [
+      7
+    ]
+  ],
+  "expect": "same-log"
+}

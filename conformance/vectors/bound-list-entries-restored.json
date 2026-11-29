@@ -1,0 +1,102 @@
+{
+  "description": "A plan with more entries than the list bound has its entries omitted (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "77e516b85b7e551a5c20730cd14c8e1c8a9d8456548a0af5f9bca20d8726abd5",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "plan": {
+              "n:p1": {
+                "planId": "n:p1",
+                "type": "items",
+                "complete": true,
+                "entries": [
+                  {
+                    "content": "a",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "b",
+                    "status": "pending"
+                  },
+                  {
+                    "content": "c",
+                    "status": "pending"
+                  }
+                ],
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "plan": {
+          "n:p1": {
+            "planId": "n:p1",
+            "type": "items",
+            "complete": true,
+            "createdSeq": "1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "entries",
+                "bytes": 106,
+                "sha256": "f3e79afd2d07e798c2aa54aca93bc101f47a552749c32cbedc27452cf2748d78"
+              }
+            ]
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "plan",
+            "id": "n:p1"
+          }
+        ]
+      }
+    ]
+  }
+}

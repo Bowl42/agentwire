@@ -1,0 +1,52 @@
+{
+  "description": "An embedded text resource and a blob resource with identical bytes keep their own forms.",
+  "spec": [
+    "neutral.md §6.1"
+  ],
+  "in": [
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "user_message_chunk",
+            "content": {
+              "type": "resource",
+              "resource": {
+                "uri": "file:///w/a.txt",
+                "mimeType": "text/plain",
+                "text": "hi"
+              }
+            },
+            "messageId": "m1"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "user_message_chunk",
+            "content": {
+              "type": "resource",
+              "resource": {
+                "uri": "file:///w/a.txt",
+                "mimeType": "text/plain",
+                "blob": "aGk="
+              }
+            },
+            "messageId": "m1"
+          }
+        }
+      }
+    }
+  ]
+}

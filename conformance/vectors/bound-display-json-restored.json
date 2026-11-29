@@ -1,0 +1,78 @@
+{
+  "description": "A raw output over the display bound becomes a JSON string of its head (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "8fb05c6ea2fd6a80cf72948f76297a86181d41ae718ea4343c4a494c01b5d8ad",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "toolCall": {
+              "n:c1": {
+                "toolCallId": "n:c1",
+                "status": "completed",
+                "rawOutput": {
+                  "out": "xxxxxxxxxxxxxxxxxxxx"
+                },
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "DisplayJSON": 10
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "completed",
+            "createdSeq": "1",
+            "rawOutput": "{\"out\":\"xx",
+            "truncated": [
+              {
+                "field": "rawOutput",
+                "originalBytes": 30
+              }
+            ]
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

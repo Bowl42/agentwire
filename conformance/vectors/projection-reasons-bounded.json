@@ -1,0 +1,70 @@
+{
+  "description": "Past the bound, a projection keeps a reason without its ref, once per code.",
+  "spec": [
+    "§16.6",
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "completed",
+        "result": {
+          "call_id": "c1"
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c2",
+        "status": "completed",
+        "result": {
+          "call_id": "c2"
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c3",
+        "status": "completed",
+        "result": {
+          "call_id": "c3"
+        }
+      }
+    }
+  ],
+  "limits": {
+    "LossRecords": 1
+  },
+  "expect": {
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "unknown_delivery",
+          "ref": {
+            "kind": "toolCall",
+            "id": "n:c1"
+          }
+        },
+        {
+          "code": "unknown_delivery"
+        }
+      ]
+    },
+    "losses": []
+  }
+}

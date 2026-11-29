@@ -1,0 +1,172 @@
+{
+  "description": "A crash after the call's intent was recorded, before dispatch: the recovery writer closes it interrupted, with no result and none delivered. It is not failed.",
+  "spec": [
+    "§5.2",
+    "§7.2",
+    "§16.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Read a"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "name": "read",
+        "kind": "read",
+        "status": "pending",
+        "stepId": "n:s1",
+        "input": {
+          "path": "a.txt"
+        },
+        "modelPart": {
+          "type": "tool_call",
+          "tool_call": {
+            "id": "c1",
+            "name": "read",
+            "arguments": null
+          }
+        }
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "interrupted",
+        "resultDelivery": "not_delivered"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "toolCall",
+              "id": "n:c1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "completed",
+        "stopReason": "interrupted"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "name": "read",
+            "kind": "read",
+            "status": "interrupted",
+            "stepId": "n:s1",
+            "input": {
+              "path": "a.txt"
+            },
+            "modelPart": {
+              "type": "tool_call",
+              "tool_call": {
+                "id": "c1",
+                "name": "read",
+                "arguments": null
+              }
+            },
+            "resultDelivery": "not_delivered",
+            "createdSeq": "4"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Read a"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "tool_call",
+              "tool_call": {
+                "id": "c1",
+                "name": "read",
+                "arguments": {
+                  "path": "a.txt"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

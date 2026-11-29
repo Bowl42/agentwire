@@ -1,0 +1,129 @@
+{
+  "description": "Entry operations on an unknown plan create an incomplete plan: new entries go last or first (after: null), an existing entry moves with after and stays without it, a status-only patch changes only the status, and removal.",
+  "spec": [
+    "§10.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "plan_entry_update",
+        "planId": "n:p1",
+        "entry": {
+          "id": "n:e1",
+          "content": "one",
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "plan_entry_update",
+        "planId": "n:p1",
+        "entry": {
+          "id": "n:e2",
+          "content": "two",
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "plan_entry_update",
+        "planId": "n:p1",
+        "entry": {
+          "id": "n:e3",
+          "content": "three",
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "plan_entry_update",
+        "planId": "n:p1",
+        "entry": {
+          "id": "n:e0",
+          "content": "zero",
+          "status": "pending"
+        },
+        "after": null
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "plan_entry_update",
+        "planId": "n:p1",
+        "entry": {
+          "id": "n:e3"
+        },
+        "after": "n:e0"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "plan_entry_update",
+        "planId": "n:p1",
+        "entry": {
+          "id": "n:e1",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "plan_entry_removed",
+        "planId": "n:p1",
+        "entryId": "n:e2"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "plan": {
+          "n:p1": {
+            "planId": "n:p1",
+            "type": "items",
+            "complete": false,
+            "entries": [
+              {
+                "id": "n:e0",
+                "content": "zero",
+                "status": "pending"
+              },
+              {
+                "id": "n:e3",
+                "content": "three",
+                "status": "pending"
+              },
+              {
+                "id": "n:e1",
+                "content": "one",
+                "status": "completed"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

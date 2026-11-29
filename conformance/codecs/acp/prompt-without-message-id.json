@@ -1,0 +1,36 @@
+{
+  "description": "A prompt without messageId gets a derived id marked idAbsent and is written back without one.",
+  "spec": [
+    "codecs.md §2.1",
+    "codecs.md §2.2"
+  ],
+  "in": [
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "p-1",
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "sess_1",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "hi"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "p-1",
+        "result": {
+          "stopReason": "end_turn"
+        }
+      }
+    }
+  ]
+}

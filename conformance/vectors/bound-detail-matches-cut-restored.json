@@ -1,0 +1,103 @@
+{
+  "description": "A command's matches are a display list, cut to their first entries (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "e0588d59bfd9d1bce755863f53ef00fdea1c1060f590805f44607b689dace1e2",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "toolCall": {
+              "n:c1": {
+                "toolCallId": "n:c1",
+                "status": "completed",
+                "createdSeq": "1",
+                "detail": {
+                  "type": "search",
+                  "query": "q",
+                  "scope": "files",
+                  "matches": [
+                    {
+                      "path": "/w/0"
+                    },
+                    {
+                      "path": "/w/1"
+                    },
+                    {
+                      "path": "/w/2"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "completed",
+            "createdSeq": "1",
+            "detail": {
+              "type": "search",
+              "query": "q",
+              "scope": "files",
+              "matches": [
+                {
+                  "path": "/w/0"
+                },
+                {
+                  "path": "/w/1"
+                }
+              ]
+            },
+            "truncated": [
+              {
+                "field": "detail.matches",
+                "originalCount": 3
+              }
+            ]
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

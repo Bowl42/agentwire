@@ -1,0 +1,61 @@
+{
+  "description": "An omitted semantic field makes the entity incomplete; a later value within the limit clears the omission.",
+  "spec": [
+    "§20.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "pending",
+        "incomplete": true,
+        "omitted": [
+          {
+            "field": "input",
+            "bytesAtLeast": 5000000
+          }
+        ]
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "input": {
+          "path": "a.txt"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "pending",
+            "input": {
+              "path": "a.txt"
+            },
+            "incomplete": false,
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

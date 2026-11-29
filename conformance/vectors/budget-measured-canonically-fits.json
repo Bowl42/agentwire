@@ -1,0 +1,72 @@
+{
+  "description": "The budget counts canonical bytes: U+2028 as three bytes and 1.0 as 1, so an entity at exactly the budget fits.",
+  "spec": [
+    "§3.1",
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:j1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "          ",
+              "citations": [
+                {
+                  "type": "url",
+                  "start": 1.0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "MemoryBudget": 255
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:j1": {
+            "messageId": "n:j1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "          ",
+                  "citations": [
+                    {
+                      "type": "url",
+                      "start": 1.0
+                    }
+                  ]
+                }
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

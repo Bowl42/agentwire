@@ -1,0 +1,147 @@
+{
+  "description": "session/request_permission is a pending permission request, its tool call applied first; the client's selection answers it; both come back with their JSON-RPC id.",
+  "spec": [
+    "codecs.md §2.2",
+    "neutral.md §9"
+  ],
+  "in": [
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "sess_1",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "run it"
+            }
+          ],
+          "messageId": "u1"
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "tool_call",
+            "toolCallId": "call_2",
+            "title": "ls",
+            "kind": "execute",
+            "status": "pending",
+            "locations": [
+              {
+                "path": "/w/a.txt",
+                "line": 3
+              }
+            ],
+            "rawInput": {
+              "command": "ls"
+            },
+            "name": "read_file"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "method": "session/request_permission",
+        "params": {
+          "sessionId": "sess_1",
+          "toolCall": {
+            "toolCallId": "call_2",
+            "status": "pending",
+            "rawInput": {
+              "command": "ls"
+            }
+          },
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            },
+            {
+              "optionId": "deny",
+              "name": "Deny",
+              "kind": "reject_once"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "result": {
+          "outcome": {
+            "outcome": "selected",
+            "optionId": "allow"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "session/request_permission",
+        "params": {
+          "sessionId": "sess_1",
+          "toolCall": {
+            "toolCallId": "call_2"
+          },
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "outcome": {
+            "outcome": "cancelled"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "stopReason": "end_turn"
+        }
+      }
+    }
+  ],
+  "expectLog": {
+    "entities": {
+      "request": {
+        "idPrefix": "d:"
+      }
+    }
+  }
+}

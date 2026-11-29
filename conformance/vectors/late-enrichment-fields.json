@@ -1,0 +1,95 @@
+{
+  "description": "Patchable fields keep changing after content closed: a queued message is delivered after it is final, and a tool call's result delivery is stated after it completed.",
+  "spec": [
+    "§3.3",
+    "§6.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "partial",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u2",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "also"
+            }
+          }
+        ],
+        "status": "final",
+        "delivery": "queued",
+        "deliveryState": "pending"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u2",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "completed"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "resultDelivery": "delivered"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:u2": {
+            "messageId": "n:u2",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "also"
+                }
+              }
+            ],
+            "status": "final",
+            "delivery": "queued",
+            "deliveryState": "delivered",
+            "createdSeq": "1"
+          }
+        },
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "completed",
+            "resultDelivery": "delivered",
+            "createdSeq": "3"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

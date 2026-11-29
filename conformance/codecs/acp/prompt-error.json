@@ -1,0 +1,40 @@
+{
+  "description": "An error response to a prompt ends the turn with stopReason error and comes back as the same error.",
+  "spec": [
+    "codecs.md §2.2"
+  ],
+  "in": [
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "sess_1",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "hi"
+            }
+          ],
+          "messageId": "u1"
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "error": {
+          "code": -32603,
+          "message": "boom",
+          "data": {
+            "x": 1
+          }
+        }
+      }
+    }
+  ]
+}

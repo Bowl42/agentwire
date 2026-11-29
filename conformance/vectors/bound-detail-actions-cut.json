@@ -1,0 +1,81 @@
+{
+  "description": "A command's actions are a display list, cut to their first entries (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "completed",
+        "detail": {
+          "type": "command",
+          "command": "x",
+          "actions": [
+            {
+              "type": "read",
+              "command": "cat 0"
+            },
+            {
+              "type": "read",
+              "command": "cat 1"
+            },
+            {
+              "type": "read",
+              "command": "cat 2"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "completed",
+            "detail": {
+              "type": "command",
+              "command": "x",
+              "actions": [
+                {
+                  "type": "read",
+                  "command": "cat 0"
+                },
+                {
+                  "type": "read",
+                  "command": "cat 1"
+                }
+              ]
+            },
+            "truncated": [
+              {
+                "field": "detail.actions",
+                "originalCount": 3
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

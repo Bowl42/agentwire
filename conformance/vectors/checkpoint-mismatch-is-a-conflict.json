@@ -1,0 +1,81 @@
+{
+  "description": "A checkpoint that disagrees with the fold as of its asOfSeq is a seq conflict, and state is no longer authoritative.",
+  "spec": [
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cp4",
+        "asOfSeq": "1",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "64741a7aa6eaa709be99b04361d4df60f1536ac73ee7e9d0d068403acefb53dc",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Other"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "seq_conflict"
+      }
+    ]
+  }
+}

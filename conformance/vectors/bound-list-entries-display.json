@@ -1,0 +1,73 @@
+{
+  "description": "A display list over the list bound is cut to its first entries (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "config_option_update",
+        "configOptions": [
+          {
+            "id": "o0",
+            "name": "O0",
+            "type": "boolean",
+            "currentValue": true
+          },
+          {
+            "id": "o1",
+            "name": "O1",
+            "type": "boolean",
+            "currentValue": true
+          },
+          {
+            "id": "o2",
+            "name": "O2",
+            "type": "boolean",
+            "currentValue": true
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "configOptions": [
+          {
+            "id": "o0",
+            "name": "O0",
+            "type": "boolean",
+            "currentValue": true
+          },
+          {
+            "id": "o1",
+            "name": "O1",
+            "type": "boolean",
+            "currentValue": true
+          }
+        ],
+        "truncated": [
+          {
+            "field": "configOptions",
+            "originalCount": 3
+          }
+        ]
+      },
+      "entities": {}
+    },
+    "losses": []
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "description": "A tool input over the semantic bound is omitted (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "pending",
+        "input": {
+          "path": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      }
+    }
+  ],
+  "limits": {
+    "SemanticJSON": 20
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "pending",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "input",
+                "bytes": 51,
+                "sha256": "e8de7cdf647e3a9f5cc4cce913c08a6b16643731f886a25a060cf5b62cfd8f04"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "toolCall",
+            "id": "n:c1"
+          }
+        ]
+      }
+    ]
+  }
+}

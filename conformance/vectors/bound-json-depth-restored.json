@@ -1,0 +1,67 @@
+{
+  "description": "An entry nested deeper than the depth bound is rejected (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "29ac1dc9fd47b13860c566b65cc220a8474c45fe2089b52cfe939e13e7924c5a",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "message": {
+              "n:m1": {
+                "messageId": "n:m1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "x"
+                    }
+                  }
+                ],
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "JSONDepth": 4
+  },
+  "expect": {
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "resource_exhausted"
+      }
+    ]
+  }
+}

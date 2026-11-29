@@ -1,0 +1,178 @@
+{
+  "description": "A server tool keeps its own Parts: its call with the input restored, then its result, both in the assistant's message.",
+  "spec": [
+    "§7.5",
+    "§16.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Search"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:w1",
+        "name": "web_search",
+        "kind": "search",
+        "status": "completed",
+        "stepId": "n:s1",
+        "input": {
+          "query": "x"
+        },
+        "modelPart": {
+          "type": "server_tool_call",
+          "server_tool_call": {
+            "id": "w1",
+            "name": "web_search",
+            "input": null
+          }
+        },
+        "modelResultPart": {
+          "type": "server_tool_result",
+          "server_tool_result": {
+            "call_id": "w1",
+            "name": "web_search",
+            "type": "web_search_tool_result",
+            "content": [
+              {
+                "url": "https://example.com"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "status": "final",
+        "stepId": "n:s1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Found it."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "toolCall",
+              "id": "n:w1"
+            }
+          },
+          {
+            "ref": {
+              "kind": "message",
+              "id": "n:a1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Search"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "server_tool_call",
+              "server_tool_call": {
+                "id": "w1",
+                "name": "web_search",
+                "input": {
+                  "query": "x"
+                }
+              }
+            },
+            {
+              "type": "server_tool_result",
+              "server_tool_result": {
+                "call_id": "w1",
+                "name": "web_search",
+                "type": "web_search_tool_result",
+                "content": [
+                  {
+                    "url": "https://example.com"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "text",
+              "text": "Found it."
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

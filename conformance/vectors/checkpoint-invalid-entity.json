@@ -1,0 +1,69 @@
+{
+  "description": "A checkpoint entity that breaks its state schema is not usable.",
+  "spec": [
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "3d74c315f14cff125d786ef2caa0c8ec9324590e03026ed17195ce41fd0a24de",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2",
+                "status": 5
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "schemaInvalidEntries": [
+      1
+    ],
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "unreadable"
+      }
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "description": "A repeated entry outside the duplicate window cannot be shown to be one: a conflict (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "a"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "b"
+      }
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "a"
+      }
+    }
+  ],
+  "limits": {
+    "DuplicateWindow": 1
+  },
+  "expect": {
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "seq_conflict"
+      }
+    ]
+  }
+}

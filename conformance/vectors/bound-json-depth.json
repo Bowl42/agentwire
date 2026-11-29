@@ -1,0 +1,41 @@
+{
+  "description": "An entry nested deeper than the depth bound is rejected (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "raw",
+        "codec": "test",
+        "type": "d",
+        "data": {
+          "a": {
+            "b": {
+              "c": 1
+            }
+          }
+        },
+        "affectsHistory": false
+      }
+    }
+  ],
+  "limits": {
+    "JSONDepth": 4
+  },
+  "expect": {
+    "losses": [
+      {
+        "kind": "resource_exhausted"
+      }
+    ]
+  }
+}

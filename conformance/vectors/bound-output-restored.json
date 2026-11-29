@@ -1,0 +1,80 @@
+{
+  "description": "Command output over its bound keeps its tail (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "b4550847848310ff13e147a0adfbf461aee225d2cdf37c89c1eb7521b1f8d580",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "terminal": {
+              "n:x1": {
+                "terminalId": "n:x1",
+                "output": "0123456789abcdef",
+                "exitStatus": {
+                  "exitCode": 0
+                },
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "Output": 8
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "terminal": {
+          "n:x1": {
+            "terminalId": "n:x1",
+            "exitStatus": {
+              "exitCode": 0
+            },
+            "createdSeq": "1",
+            "output": "89abcdef",
+            "truncated": [
+              {
+                "field": "output",
+                "originalBytes": 16
+              }
+            ]
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

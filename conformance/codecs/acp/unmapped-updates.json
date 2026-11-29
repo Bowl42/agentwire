@@ -1,0 +1,43 @@
+{
+  "description": "A session update this codec does not know is kept whole as a raw update and written back unchanged.",
+  "spec": [
+    "neutral.md §15",
+    "codecs.md §2.3"
+  ],
+  "in": [
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "future_update",
+            "anything": {
+              "n": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "done"
+            },
+            "messageId": "m1"
+          }
+        }
+      }
+    }
+  ]
+}

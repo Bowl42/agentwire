@@ -1,0 +1,118 @@
+{
+  "description": "A delta continues only a part entry; after a reference it is invalid. Equal-looking entries are not merged.",
+  "spec": [
+    "§6.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "user_message_chunk",
+        "messageId": "n:u1",
+        "content": {
+          "kind": "resource_link",
+          "link": {
+            "uri": "file:///w/a.txt",
+            "name": "a.txt"
+          },
+          "delivery": "none"
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message_chunk",
+        "messageId": "n:u1",
+        "delta": {
+          "text": "x"
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "user_message_chunk",
+        "messageId": "n:u1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "a"
+          }
+        }
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "user_message_chunk",
+        "messageId": "n:u1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "b"
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "content": [
+              {
+                "kind": "resource_link",
+                "link": {
+                  "uri": "file:///w/a.txt",
+                  "name": "a.txt"
+                },
+                "delivery": "none"
+              },
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "a"
+                }
+              },
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "b"
+                }
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "invalid",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        ]
+      }
+    ]
+  }
+}

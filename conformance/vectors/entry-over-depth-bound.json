@@ -1,0 +1,47 @@
+{
+  "description": "An entry nested deeper than the depth bound is rejected before it is stored.",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "raw",
+        "codec": "test",
+        "type": "deep",
+        "affectsHistory": false,
+        "data": {
+          "a": {
+            "b": {
+              "c": {
+                "d": {
+                  "e": {
+                    "f": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "JSONDepth": 5
+  },
+  "expect": {
+    "losses": [
+      {
+        "kind": "resource_exhausted"
+      }
+    ]
+  }
+}

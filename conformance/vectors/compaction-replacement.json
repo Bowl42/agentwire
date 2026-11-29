@@ -1,0 +1,238 @@
+{
+  "description": "Stated replacement messages take the range's place; the summary is display only; the suffix stays.",
+  "spec": [
+    "§12"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "one"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "status": "final",
+        "stepId": "n:s1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "first answer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "message",
+              "id": "n:a1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "completed",
+        "stopReason": "end_turn"
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t2",
+        "status": "running",
+        "promptMessageId": "n:u2"
+      }
+    },
+    {
+      "seq": "8",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u2",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "two"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "9",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "status": "running",
+        "turnId": "n:t2"
+      }
+    },
+    {
+      "seq": "10",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a2",
+        "status": "final",
+        "stepId": "n:s2",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "second answer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "message",
+              "id": "n:a2"
+            }
+          }
+        ],
+        "turnId": "n:t2"
+      }
+    },
+    {
+      "seq": "12",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t2",
+        "status": "completed",
+        "stopReason": "end_turn"
+      }
+    },
+    {
+      "seq": "13",
+      "update": {
+        "sessionUpdate": "compaction_update",
+        "compactionId": "n:k1",
+        "status": "completed",
+        "replaces": {
+          "through": {
+            "ref": {
+              "kind": "message",
+              "id": "n:a1"
+            }
+          }
+        },
+        "replacement": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "replaced context"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "replaced context"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "two"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "text",
+              "text": "second answer"
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

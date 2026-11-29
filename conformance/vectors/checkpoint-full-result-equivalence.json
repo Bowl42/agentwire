@@ -1,0 +1,188 @@
+{
+  "description": "Folding from the start and restoring from the checkpoint give the same whole result: state, projection, losses, authority.",
+  "spec": [
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "test_future_update"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "name": "read",
+        "status": "pending"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "name": "grep"
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cp10",
+        "asOfSeq": "4",
+        "part": 1,
+        "parts": 2,
+        "stateDigest": "d5f3150f60811cfc916fef241db687f3c82787f219eb19210c684e91b14b5ce2",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [
+            {
+              "code": "unknown_update"
+            }
+          ],
+          "losses": [
+            {
+              "kind": "conflict",
+              "refs": [
+                {
+                  "kind": "toolCall",
+                  "id": "n:c1"
+                }
+              ]
+            }
+          ],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "in_progress"
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cp10",
+        "asOfSeq": "4",
+        "part": 2,
+        "parts": 2,
+        "stateDigest": "d5f3150f60811cfc916fef241db687f3c82787f219eb19210c684e91b14b5ce2",
+        "state": {
+          "entities": {
+            "toolCall": {
+              "n:c1": {
+                "toolCallId": "n:c1",
+                "name": "read",
+                "status": "pending",
+                "createdSeq": "3"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "checkpointEquivalence": true,
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Hi"
+                }
+              }
+            ],
+            "delivery": "prompt",
+            "deliveryState": "delivered",
+            "createdSeq": "1"
+          }
+        },
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "name": "read",
+            "status": "in_progress",
+            "createdSeq": "3"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "toolCall",
+            "id": "n:c1"
+          }
+        ]
+      }
+    ]
+  }
+}

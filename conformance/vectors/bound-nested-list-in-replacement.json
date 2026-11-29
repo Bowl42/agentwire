@@ -1,0 +1,80 @@
+{
+  "description": "A list inside a compaction's replacement is held to the list bound (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "compaction_update",
+        "compactionId": "n:k1",
+        "status": "completed",
+        "replacement": [
+          {
+            "role": "user",
+            "parts": [
+              {
+                "type": "text",
+                "text": "a"
+              },
+              {
+                "type": "text",
+                "text": "b"
+              },
+              {
+                "type": "text",
+                "text": "c"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "compaction": {
+          "n:k1": {
+            "compactionId": "n:k1",
+            "status": "completed",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "replacement",
+                "bytes": 108,
+                "sha256": "a6d8a2ba5de8b17d76a5e078b8577d7ea03ce730b332c46bc463b515fb9dfb86"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "compaction",
+            "id": "n:k1"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "description": "A text Part over its bound is omitted, never cut (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "c8055acad600b49f07d5456f9b5fdebbcff7eeb205966c18d915f32f13be2c2d",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "message": {
+              "n:m1": {
+                "messageId": "n:m1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "xxxxxxxxxxxxxxxxxxxx"
+                    }
+                  }
+                ],
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "TextPart": 10
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:m1": {
+            "messageId": "n:m1",
+            "createdSeq": "1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "content",
+                "bytes": 70,
+                "sha256": "85b7a5c1bce2b5bad56d8256f8fc2d5ce3f06ef9d3885328a24901b49914b5eb"
+              }
+            ]
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:m1"
+          }
+        ]
+      }
+    ]
+  }
+}

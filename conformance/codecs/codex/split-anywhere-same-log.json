@@ -1,0 +1,129 @@
+{
+  "description": "Decoding a rollout whole or in batches split at any line gives the same log, including a split right after a tool output followed by an item of unknown type.",
+  "spec": [
+    "codecs.md §4.7"
+  ],
+  "rollout": [
+    {
+      "timestamp": "2026-11-27T10:00:00.000Z",
+      "type": "session_meta",
+      "payload": {
+        "id": "th_1",
+        "timestamp": "2026-11-27T10:00:00.000Z",
+        "cwd": "/w",
+        "originator": "test",
+        "cli_version": "0.0.0",
+        "source": "cli"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:01.000Z",
+      "type": "turn_context",
+      "payload": {
+        "turn_id": "tu_1",
+        "cwd": "/w",
+        "approval_policy": "never",
+        "model": "test-model"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:02.000Z",
+      "type": "event_msg",
+      "payload": {
+        "type": "task_started",
+        "turn_id": "tu_1"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:03.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "read a"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:04.000Z",
+      "type": "event_msg",
+      "payload": {
+        "type": "user_message",
+        "message": "read a"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:05.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "function_call",
+        "name": "shell",
+        "arguments": "{\"command\":[\"cat\",\"a\"]}",
+        "call_id": "call_1"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:06.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "function_call_output",
+        "call_id": "call_1",
+        "output": "file text"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:07.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "test_future_item",
+        "data": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:08.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "done"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:09.000Z",
+      "type": "event_msg",
+      "payload": {
+        "type": "task_complete",
+        "turn_id": "tu_1"
+      }
+    }
+  ],
+  "splits": [
+    [],
+    [
+      3
+    ],
+    [
+      6
+    ],
+    [
+      7
+    ],
+    [
+      2,
+      6,
+      8
+    ]
+  ],
+  "expect": "same-log"
+}

@@ -1,0 +1,82 @@
+{
+  "description": "Past the loss-record bound the last record summarizes the rest (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "4f63c4bc6930781489cfba71bf11a41675b05094bc76c01f91c65913eee497a9",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [
+            {
+              "kind": "dropped"
+            },
+            {
+              "kind": "dropped"
+            },
+            {
+              "kind": "dropped"
+            }
+          ],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "LossRecords": 2
+  },
+  "expect": {
+    "losses": [
+      {
+        "kind": "dropped"
+      },
+      {
+        "kind": "summarized",
+        "count": 2
+      }
+    ]
+  }
+}

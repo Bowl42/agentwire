@@ -1,0 +1,65 @@
+{
+  "description": "A checkpoint entity created after the checkpoint's position is not usable.",
+  "spec": [
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "98377bfe26ebd994e66bf39d3be8d584c0d9cf97aaeb530aefca5e4bb14aa763",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "12"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "unreadable"
+      }
+    ]
+  }
+}

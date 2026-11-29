@@ -1,0 +1,87 @@
+{
+  "description": "Past the tombstone bound the reader stops: state is no longer authoritative (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "1"
+          }
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a2",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "2"
+          }
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a3",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "3"
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "Tombstones": 1,
+    "LiveEntities": 1
+  },
+  "expect": {
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "resource_exhausted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:a1"
+          }
+        ]
+      },
+      {
+        "kind": "resource_exhausted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:a2"
+          }
+        ]
+      },
+      {
+        "kind": "resource_exhausted"
+      }
+    ]
+  }
+}

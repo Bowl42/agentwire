@@ -1,0 +1,94 @@
+{
+  "description": "Semantic content over its bound is omitted, never cut; the entity becomes incomplete and later chunks are dropped.",
+  "spec": [
+    "§20.2",
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "aaaa"
+          }
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "bbbb"
+          }
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "cccc"
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "AccumulatedContent": 80
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:a1": {
+            "messageId": "n:a1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "content",
+                "bytesAtLeast": 107
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:a1"
+          }
+        ]
+      }
+    ]
+  }
+}

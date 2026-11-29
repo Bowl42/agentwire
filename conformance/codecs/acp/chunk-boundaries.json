@@ -1,0 +1,70 @@
+{
+  "description": "Three text chunks of one message stay three chunks: ACP gives no evidence of continuation.",
+  "spec": [
+    "neutral.md §6.1",
+    "codecs.md §2.2"
+  ],
+  "in": [
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "a"
+            },
+            "messageId": "m1"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "b"
+            },
+            "messageId": "m1"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "c"
+            },
+            "messageId": "m1"
+          }
+        }
+      }
+    }
+  ],
+  "expectLog": {
+    "entities": {
+      "message": {
+        "contentEntries": 3
+      }
+    }
+  }
+}

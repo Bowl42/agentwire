@@ -1,0 +1,214 @@
+{
+ "claudeCode": "2.1.332",
+ "requests": [
+  {
+   "system": {
+    "blocks": 3
+   },
+   "tools": {
+    "count": 13,
+    "withInputSchema": 13
+   },
+   "messages": [
+    {
+     "role": "user",
+     "blocks": [
+      {
+       "type": "text",
+       "from": {
+        "attachment": "6fda0588-3794-4df1-b7b5-df1d2f471628",
+        "attachmentType": "environment"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "06f73f03-d3a3-455a-9f76-0227af8882e2",
+        "attachmentType": "model"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "0610c7ec-832f-4dc9-a976-7e310530b455",
+        "attachmentType": "deferred_tools_delta"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "d50b6d55-ad4d-4d53-9ee3-392c084e00ff",
+        "attachmentType": "agent_listing_delta"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "39dcd208-aa02-4fc5-a13e-7b85121ee6ca",
+        "attachmentType": "skill_listing"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "2378a2cc-a818-4039-9a1a-1c71fd063d9c",
+        "attachmentType": "total_tokens_reminder"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "75a00a12-ebcf-454f-abef-8ad47d4dd48e",
+        "attachmentType": "date"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "f77bde03-8450-4c84-a0bf-53a96bf77482",
+        "attachmentType": "remote_session_change",
+        "match": "contained"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "user": "00000000-0000-4000-8000-000000000001"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "system": {
+    "blocks": 3
+   },
+   "tools": {
+    "count": 13,
+    "withInputSchema": 13
+   },
+   "messages": [
+    {
+     "role": "user",
+     "blocks": [
+      {
+       "type": "text",
+       "from": {
+        "attachment": "6fda0588-3794-4df1-b7b5-df1d2f471628",
+        "attachmentType": "environment"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "06f73f03-d3a3-455a-9f76-0227af8882e2",
+        "attachmentType": "model"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "0610c7ec-832f-4dc9-a976-7e310530b455",
+        "attachmentType": "deferred_tools_delta"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "d50b6d55-ad4d-4d53-9ee3-392c084e00ff",
+        "attachmentType": "agent_listing_delta"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "39dcd208-aa02-4fc5-a13e-7b85121ee6ca",
+        "attachmentType": "skill_listing"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "2378a2cc-a818-4039-9a1a-1c71fd063d9c",
+        "attachmentType": "total_tokens_reminder"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "75a00a12-ebcf-454f-abef-8ad47d4dd48e",
+        "attachmentType": "date"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "attachment": "f77bde03-8450-4c84-a0bf-53a96bf77482",
+        "attachmentType": "remote_session_change",
+        "match": "contained"
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "user": "00000000-0000-4000-8000-000000000001"
+       }
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "blocks": [
+      {
+       "type": "thinking",
+       "from": {
+        "assistant": "d7829019-7a61-47c8-b38e-be03852ff72a",
+        "apiBlockIndex": 0
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "assistant": "23a72dc5-2927-48b3-ac12-04460b7e5001",
+        "apiBlockIndex": 1
+       }
+      },
+      {
+       "type": "text",
+       "from": {
+        "assistant": "6ffacaee-9d5c-450c-b1c4-80d464da359f",
+        "apiBlockIndex": 2
+       }
+      },
+      {
+       "type": "tool_use",
+       "from": {
+        "assistant": "5e40a36e-aaff-422b-b909-e19d2ced8b15",
+        "apiBlockIndex": 3
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "blocks": [
+      {
+       "type": "tool_result",
+       "toolUseId": "toolu_slice_01",
+       "appended": [
+        {
+         "attachment": "ebdbc2f0-3620-4a9d-bca6-23c975bff2fd",
+         "attachmentType": "total_tokens_reminder"
+        }
+       ],
+       "from": {
+        "user": "89a0582b-eada-4750-afba-8cde58825129"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,51 @@
+{
+  "description": "An entry whose seq is lower than the last applied one is a conflict and is not applied.",
+  "spec": [
+    "§3.4"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "one"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "three"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "two"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "title": "three"
+      },
+      "entities": {}
+    },
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "seq_conflict"
+      }
+    ]
+  }
+}

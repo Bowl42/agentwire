@@ -1,0 +1,157 @@
+{
+  "description": "A redacted copy leaves a prompt's content out: the field is absent with a redaction record and no size or digest, and the history is incomplete with reason redacted.",
+  "spec": [
+    "§20.8",
+    "§16.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "delivery": "prompt",
+        "deliveryState": "delivered",
+        "omitted": [
+          {
+            "field": "content",
+            "reason": "redacted"
+          }
+        ],
+        "incomplete": true
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "status": "final",
+        "stepId": "n:s1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Done."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "message",
+              "id": "n:a1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "completed",
+        "stopReason": "end_turn"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "delivery": "prompt",
+            "deliveryState": "delivered",
+            "omitted": [
+              {
+                "field": "content",
+                "reason": "redacted"
+              }
+            ],
+            "incomplete": true,
+            "createdSeq": "2"
+          },
+          "n:a1": {
+            "messageId": "n:a1",
+            "status": "final",
+            "stepId": "n:s1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Done."
+                }
+              }
+            ],
+            "createdSeq": "4"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "redacted",
+          "ref": {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Done."
+            }
+          ]
+        }
+      ]
+    },
+    "losses": []
+  }
+}

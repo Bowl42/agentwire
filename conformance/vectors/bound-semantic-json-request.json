@@ -1,0 +1,75 @@
+{
+  "description": "A permission over the semantic bound is omitted and its request incomplete (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:q1",
+        "type": "permission",
+        "status": "pending",
+        "revision": 1,
+        "permission": {
+          "title": "t",
+          "options": [
+            {
+              "optionId": "oooooooooooooooooooooooooooooo",
+              "name": "allow",
+              "kind": "allow_once"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limits": {
+    "SemanticJSON": 40
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "request": {
+          "n:q1": {
+            "requestId": "n:q1",
+            "type": "permission",
+            "status": "pending",
+            "revision": 1,
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "permission",
+                "bytes": 106,
+                "sha256": "b6cb210c9472481ad99751876fef0e7c73815ba8a15a5ba8161b433cd24aa12e"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:q1"
+          }
+        ]
+      }
+    ]
+  }
+}

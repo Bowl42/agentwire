@@ -1,0 +1,608 @@
+{
+  "$defs": {
+    "AudioFormat": {
+      "properties": {
+        "bitrate": {
+          "type": "integer"
+        },
+        "channels": {
+          "type": "integer"
+        },
+        "codec": {
+          "type": "string"
+        },
+        "container": {
+          "type": "string"
+        },
+        "pcm": {
+          "$ref": "#/$defs/PCMLayout"
+        },
+        "sample_rate": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Cache": {
+      "properties": {
+        "ttl": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Citation": {
+      "properties": {
+        "cited_text": {
+          "type": "string"
+        },
+        "document": {
+          "type": "integer"
+        },
+        "end": {
+          "type": "integer"
+        },
+        "file_id": {
+          "type": "string"
+        },
+        "raw": {
+          "description": "Any JSON value."
+        },
+        "start": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "Cost": {
+      "properties": {
+        "amount": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "type": "object"
+    },
+    "Delta": {
+      "properties": {
+        "citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "encrypted": {
+          "type": "string"
+        },
+        "media": {
+          "$ref": "#/$defs/Media"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Error": {
+      "properties": {
+        "call_id": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "extra": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "description": "Any JSON value."
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "param": {
+          "type": "string"
+        },
+        "rate_limit_source": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "relayed": {
+          "type": "boolean"
+        },
+        "retry_after": {
+          "description": "Nanoseconds (time.Duration).",
+          "type": "integer"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "message"
+      ],
+      "type": "object"
+    },
+    "Media": {
+      "properties": {
+        "citations": {
+          "type": "boolean"
+        },
+        "context": {
+          "type": "string"
+        },
+        "data": {
+          "contentEncoding": "base64",
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "file_id": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "mime_type": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Message": {
+      "properties": {
+        "extra": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "description": "Any JSON value."
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/Part"
+          },
+          "type": "array"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "parts",
+        "role"
+      ],
+      "type": "object"
+    },
+    "PCMLayout": {
+      "properties": {
+        "bit_depth": {
+          "type": "integer"
+        },
+        "encoding": {
+          "type": "string"
+        },
+        "endian": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "bit_depth",
+        "encoding"
+      ],
+      "type": "object"
+    },
+    "Part": {
+      "properties": {
+        "audio": {
+          "$ref": "#/$defs/SpokenAudio"
+        },
+        "cache": {
+          "$ref": "#/$defs/Cache"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "type": "array"
+        },
+        "extra": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "description": "Any JSON value."
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "group": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "media": {
+          "$ref": "#/$defs/Media"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "raw": {
+          "description": "Any JSON value."
+        },
+        "reasoning": {
+          "$ref": "#/$defs/Reasoning"
+        },
+        "server_tool_call": {
+          "$ref": "#/$defs/ServerToolCall"
+        },
+        "server_tool_result": {
+          "$ref": "#/$defs/ServerToolResult"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "tool_call": {
+          "$ref": "#/$defs/ToolCall"
+        },
+        "tool_result": {
+          "$ref": "#/$defs/ToolResult"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    "Reasoning": {
+      "properties": {
+        "encrypted": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "boolean"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ServerToolCall": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "input": {
+          "description": "Any JSON value."
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "ServerToolResult": {
+      "properties": {
+        "call_id": {
+          "type": "string"
+        },
+        "content": {
+          "description": "Any JSON value."
+        },
+        "is_error": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "SpokenAudio": {
+      "properties": {
+        "expires_at": {
+          "type": "integer"
+        },
+        "format": {
+          "$ref": "#/$defs/AudioFormat"
+        },
+        "transcript": {
+          "type": "string"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "StopReason": {
+      "type": "string"
+    },
+    "ToolCall": {
+      "properties": {
+        "arguments": {
+          "description": "Any JSON value."
+        },
+        "freeform": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "input": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "arguments",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ToolResult": {
+      "properties": {
+        "call_id": {
+          "type": "string"
+        },
+        "content": {
+          "items": {
+            "$ref": "#/$defs/Part"
+          },
+          "type": "array"
+        },
+        "is_error": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "UnreadCount": {
+      "properties": {
+        "count": {
+          "$ref": "#/$defs/UsageCount"
+        },
+        "name": {
+          "type": "string"
+        },
+        "unconfirmed": {
+          "type": "string"
+        },
+        "value": {
+          "description": "Any JSON value."
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "type": "object"
+    },
+    "Usage": {
+      "properties": {
+        "cache_read_by_modality": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "cache_read_tokens": {
+          "type": "integer"
+        },
+        "cache_write_tokens": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "calls": {
+          "type": "integer"
+        },
+        "cost": {
+          "$ref": "#/$defs/Cost"
+        },
+        "extra": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "description": "Any JSON value."
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "input_by_modality": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "input_split": {
+          "type": "boolean"
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_by_modality": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "output_tokens": {
+          "type": "integer"
+        },
+        "reasoning_tokens": {
+          "type": "integer"
+        },
+        "reported": {
+          "description": "The usage fields stated, by their JSON names (neutral.UsageFields).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tool_input_tokens": {
+          "type": "integer"
+        },
+        "tool_uses": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "units": {
+          "additionalProperties": {
+            "description": "A decimal written as a JSON number, exact (neutral.Decimal).",
+            "type": "number"
+          },
+          "type": "object"
+        },
+        "unread": {
+          "items": {
+            "$ref": "#/$defs/UnreadCount"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "output_tokens"
+      ],
+      "type": "object"
+    },
+    "UsageCount": {
+      "properties": {
+        "field": {
+          "description": "The usage fields stated, by their JSON names (neutral.UsageFields).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "key": {
+          "type": "string"
+        },
+        "map": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Word": {
+      "properties": {
+        "end": {
+          "type": "number"
+        },
+        "extra": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "description": "Any JSON value."
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "segment_id": {
+          "type": "string"
+        },
+        "speaker": {
+          "type": "string"
+        },
+        "start": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "end",
+        "start",
+        "text"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/Bowl42/agentwire/schema/modelwire-neutral.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Generated by tools/mwschema from the Go types of github.com/Bowl42/modelwire/neutral at the pinned commit (spec/neutral.md §21.2), until modelwire publishes its own schema (spec/codecs.md §6, R4). Unknown fields are accepted, as everywhere in agentwire (spec/neutral.md §19); drift from the pinned types is caught by tools/mwschema's tests.",
+  "title": "modelwire neutral types, as agentwire embeds them"
+}

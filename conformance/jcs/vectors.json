@@ -1,0 +1,132 @@
+[
+  {
+    "name": "integer",
+    "input": "1",
+    "canonical": "1"
+  },
+  {
+    "name": "trailing-zero",
+    "input": "1.0",
+    "canonical": "1"
+  },
+  {
+    "name": "exponent",
+    "input": "1e2",
+    "canonical": "100"
+  },
+  {
+    "name": "negative-zero",
+    "input": "-0",
+    "canonical": "0"
+  },
+  {
+    "name": "small",
+    "input": "1.5e-7",
+    "canonical": "1.5e-7"
+  },
+  {
+    "name": "tiny-plain",
+    "input": "0.000001",
+    "canonical": "0.000001"
+  },
+  {
+    "name": "large-exponent",
+    "input": "1e21",
+    "canonical": "1e+21"
+  },
+  {
+    "name": "beyond-2-53",
+    "input": "9007199254740993",
+    "canonical": "9007199254740992"
+  },
+  {
+    "name": "long-integer",
+    "input": "123456789012345678901",
+    "canonical": "123456789012345680000"
+  },
+  {
+    "name": "fraction",
+    "input": "0.1",
+    "canonical": "0.1"
+  },
+  {
+    "name": "negative",
+    "input": "-12.5e3",
+    "canonical": "-12500"
+  },
+  {
+    "name": "same-digest-a",
+    "input": "{\"path\": \"a.txt\", \"offset\": 9007199254740993}",
+    "canonical": "{\"offset\":9007199254740992,\"path\":\"a.txt\"}"
+  },
+  {
+    "name": "same-digest-b",
+    "input": "{\"path\": \"a.txt\", \"offset\": 9007199254740992}",
+    "canonical": "{\"offset\":9007199254740992,\"path\":\"a.txt\"}"
+  },
+  {
+    "name": "same-digest-c",
+    "input": "{\"path\": \"a.txt\", \"offset\": 123456789012345678901}",
+    "canonical": "{\"offset\":123456789012345680000,\"path\":\"a.txt\"}"
+  },
+  {
+    "name": "same-digest-d",
+    "input": "{\"path\": \"a.txt\", \"offset\": 123456789012345680000}",
+    "canonical": "{\"offset\":123456789012345680000,\"path\":\"a.txt\"}"
+  },
+  {
+    "name": "utf16-key-order",
+    "input": "{\"\\u20ac\": 1, \"\\ud83d\\ude00\": 2, \"\\ufb33\": 3, \"a\": 4, \"\": 0}",
+    "canonical": "{\"\":0,\"a\":4,\"€\":1,\"😀\":2,\"דּ\":3}"
+  },
+  {
+    "name": "escapes",
+    "input": "\"\\u0001\\b\\f\\n\\r\\t\\\"\\\\/\\u2028\\u00e9\"",
+    "canonical": "\"\\u0001\\b\\f\\n\\r\\t\\\"\\\\/ é\""
+  },
+  {
+    "name": "nested",
+    "input": "{\"b\": [1.0, {\"y\": null, \"x\": true}], \"a\": \"z\"}",
+    "canonical": "{\"a\":\"z\",\"b\":[1,{\"x\":true,\"y\":null}]}"
+  },
+  {
+    "name": "duplicate-name",
+    "inputBase64": "eyJhIjogMSwgImEiOiAyfQ==",
+    "rejected": true
+  },
+  {
+    "name": "nested-duplicate-name",
+    "inputBase64": "eyJ4IjogeyJiIjogMSwgImIiOiAxfX0=",
+    "rejected": true
+  },
+  {
+    "name": "trailing-garbage",
+    "inputBase64": "eyJhIjogMX0gZ2FyYmFnZQ==",
+    "rejected": true
+  },
+  {
+    "name": "trailing-value",
+    "inputBase64": "eyJhIjogMX0geyJiIjogMn0=",
+    "rejected": true
+  },
+  {
+    "name": "invalid-utf8",
+    "inputBase64": "eyJhIjogIv8ifQ==",
+    "rejected": true
+  },
+  {
+    "name": "lone-high-surrogate",
+    "inputBase64": "Ilx1ZDgwMCI=",
+    "rejected": true
+  },
+  {
+    "name": "lone-low-surrogate",
+    "inputBase64": "Ilx1ZGMwMHgi",
+    "rejected": true
+  },
+  {
+    "name": "reversed-surrogates",
+    "inputBase64": "Ilx1ZGMwMFx1ZDgwMCI=",
+    "rejected": true
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "description": "A redacted copy leaves an entry out whole: a loss of kind redacted stands in its place, and the history is incomplete with reason redacted from there.",
+  "spec": [
+    "§17",
+    "§20.8",
+    "§16.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "loss",
+        "kind": "redacted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:u2"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "redacted",
+          "ref": {
+            "kind": "message",
+            "id": "n:u2"
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        }
+      ]
+    },
+    "losses": []
+  }
+}

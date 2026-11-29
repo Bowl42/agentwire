@@ -1,0 +1,95 @@
+{
+  "description": "An unknown field nested in a known object makes the projection incomplete; it is kept in place.",
+  "spec": [
+    "§16.4",
+    "§19"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            },
+            "futureField": 1
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "delivery": "prompt",
+            "deliveryState": "delivered",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Hi"
+                },
+                "futureField": 1
+              }
+            ],
+            "createdSeq": "2"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "unknown_update",
+          "ref": {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        }
+      ]
+    },
+    "losses": []
+  }
+}

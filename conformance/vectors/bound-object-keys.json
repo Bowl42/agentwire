@@ -1,0 +1,43 @@
+{
+  "description": "An entry with more keys in an object than the key bound is rejected (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "raw",
+        "codec": "test",
+        "type": "k",
+        "data": {
+          "a": 1,
+          "b": 1,
+          "c": 1,
+          "d": 1,
+          "e": 1,
+          "f": 1,
+          "g": 1
+        },
+        "affectsHistory": false
+      }
+    }
+  ],
+  "limits": {
+    "ObjectKeys": 6
+  },
+  "expect": {
+    "losses": [
+      {
+        "kind": "resource_exhausted"
+      }
+    ]
+  }
+}

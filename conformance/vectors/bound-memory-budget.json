@@ -1,0 +1,49 @@
+{
+  "description": "With nothing left to evict under the memory budget the reader stops (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "x"
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "MemoryBudget": 1
+  },
+  "expect": {
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "resource_exhausted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:a1"
+          }
+        ]
+      },
+      {
+        "kind": "resource_exhausted"
+      }
+    ]
+  }
+}

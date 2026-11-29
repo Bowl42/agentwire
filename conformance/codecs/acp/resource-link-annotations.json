@@ -1,0 +1,36 @@
+{
+  "description": "A resource link keeps its annotations, including a fractional priority, through the round trip.",
+  "spec": [
+    "neutral.md §6.1"
+  ],
+  "in": [
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "user_message_chunk",
+            "content": {
+              "type": "resource_link",
+              "uri": "file:///w/a.txt",
+              "name": "a.txt",
+              "title": "A",
+              "mimeType": "text/plain",
+              "size": 12,
+              "annotations": {
+                "audience": [
+                  "user"
+                ],
+                "priority": 0.5
+              }
+            },
+            "messageId": "m1"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "description": "A text Part inside a system prompt is held to the text bound (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "systemPrompt": {
+          "mode": "append",
+          "content": [
+            {
+              "kind": "part",
+              "part": {
+                "type": "text",
+                "text": "xxxxxxxxxxxxxxxxxxxx"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limits": {
+    "TextPart": 10
+  },
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "incomplete": true,
+        "omitted": [
+          {
+            "field": "systemPrompt",
+            "bytes": 98,
+            "sha256": "6a9c7fbf0be8b1dac5b8256919df3e4f24721a7ab583a85f3cebe261318a05a2"
+          }
+        ]
+      },
+      "entities": {}
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "session",
+            "id": "n:sess-1"
+          }
+        ]
+      }
+    ]
+  }
+}

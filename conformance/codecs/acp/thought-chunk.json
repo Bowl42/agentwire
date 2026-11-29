@@ -1,0 +1,27 @@
+{
+  "description": "A thought chunk's text becomes a reasoning Part and comes back as a text block of a thought chunk.",
+  "spec": [
+    "neutral.md §6.1",
+    "codecs.md §2.2"
+  ],
+  "in": [
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "agent_thought_chunk",
+            "content": {
+              "type": "text",
+              "text": "thinking"
+            },
+            "messageId": "t1"
+          }
+        }
+      }
+    }
+  ]
+}

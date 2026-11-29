@@ -1,0 +1,8014 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bowl42/agentwire/schema/agentwire.closed.schema.json",
+  "title": "agentwire neutral form, draft 2, closed",
+  "description": "The closed variant of agentwire.schema.json: objects with declared properties accept no others. A value valid against the open schema but not this one holds unknown fields (§16.4).",
+  "$defs": {
+    "Action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "prompt"
+            },
+            "actionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "sessionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "content": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            "delivery": {
+              "type": "string",
+              "maxLength": 255,
+              "enum": [
+                "prompt",
+                "steer",
+                "queued"
+              ]
+            },
+            "expectedTurnId": {
+              "$ref": "#/$defs/Id"
+            },
+            "allowQueueFallback": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action",
+            "actionId",
+            "sessionId",
+            "content",
+            "delivery"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "withdraw"
+            },
+            "actionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "sessionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "action",
+            "actionId",
+            "sessionId",
+            "messageId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "cancel"
+            },
+            "actionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "sessionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "scope": {
+              "type": "string",
+              "maxLength": 255,
+              "enum": [
+                "turn",
+                "queued",
+                "tool_call"
+              ]
+            },
+            "turnId": {
+              "$ref": "#/$defs/Id"
+            },
+            "toolCallId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "action",
+            "actionId",
+            "sessionId",
+            "scope"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "answer"
+            },
+            "actionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "sessionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "requestId": {
+              "$ref": "#/$defs/Id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inputDigest": {
+              "$ref": "#/$defs/Digest"
+            },
+            "answer": {
+              "$ref": "#/$defs/Answer"
+            }
+          },
+          "required": [
+            "action",
+            "actionId",
+            "sessionId",
+            "requestId",
+            "revision",
+            "answer"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "configure"
+            },
+            "actionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "sessionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "configId": {
+              "type": "string"
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            }
+          },
+          "required": [
+            "action",
+            "actionId",
+            "sessionId",
+            "configId",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "compact"
+            },
+            "actionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "sessionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "instructions": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "actionId",
+            "sessionId"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Answer": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inputDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "acknowledged": {
+          "type": "boolean"
+        },
+        "actionId": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "selected",
+            "cancelled"
+          ]
+        },
+        "optionId": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "updatedInput": {},
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          }
+        },
+        "interrupt": {
+          "type": "boolean"
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "accept",
+            "decline",
+            "cancel"
+          ]
+        },
+        "content": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "Cancellation": {
+      "type": "object",
+      "properties": {
+        "requestedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "by": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "client",
+            "host",
+            "agent"
+          ]
+        },
+        "actionId": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "by"
+      ],
+      "additionalProperties": false
+    },
+    "CheckpointState": {
+      "type": "object",
+      "properties": {
+        "session": {
+          "$ref": "#/$defs/SessionState"
+        },
+        "entities": {
+          "$ref": "#/$defs/Entities"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "authoritative": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "losses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LossRecord"
+          }
+        },
+        "tombstones": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "pendingChildren": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "entities"
+      ],
+      "description": "One part of a checkpoint (§20.6): part 1 holds every field but entities; any part holds entities.",
+      "additionalProperties": false
+    },
+    "Chunk": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "content": {
+              "$ref": "#/$defs/Content"
+            }
+          },
+          "required": [
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "delta": {
+              "$ref": "modelwire-neutral.schema.json#/$defs/Delta"
+            }
+          },
+          "required": [
+            "delta"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "A new content entry, or a continuation of the last entry's Part (§6.1)."
+    },
+    "Command": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "hint": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "builtin",
+            "skill",
+            "plugin",
+            "mcp",
+            "user",
+            "project"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "CommandAction": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "read",
+            "list_files",
+            "search",
+            "unknown"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "command"
+      ],
+      "additionalProperties": false
+    },
+    "CompactionPatch": {
+      "type": "object",
+      "properties": {
+        "compactionId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "in_progress",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "trigger": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "manual",
+            "auto"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "instructions": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "tokensBefore": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "tokensAfter": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "replaces": {
+          "type": "object",
+          "properties": {
+            "through": {
+              "$ref": "#/$defs/HistoryRef"
+            }
+          },
+          "required": [
+            "through"
+          ],
+          "additionalProperties": false,
+          "x-agentwire-class": "set-once"
+        },
+        "retained": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HistoryRef"
+          },
+          "x-agentwire-class": "set-once"
+        },
+        "summaryRole": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "system",
+            "assistant"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "replacement": {
+          "type": "array",
+          "items": {
+            "$ref": "modelwire-neutral.schema.json#/$defs/Message"
+          },
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "compactionId"
+      ],
+      "description": "What updates of a compaction carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "CompactionState": {
+      "type": "object",
+      "properties": {
+        "compactionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "in_progress",
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "summary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          }
+        },
+        "error": {
+          "type": "string"
+        },
+        "trigger": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "manual",
+            "auto"
+          ]
+        },
+        "instructions": {
+          "type": "string"
+        },
+        "tokensBefore": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokensAfter": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replaces": {
+          "type": "object",
+          "properties": {
+            "through": {
+              "$ref": "#/$defs/HistoryRef"
+            }
+          },
+          "required": [
+            "through"
+          ],
+          "additionalProperties": false
+        },
+        "retained": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HistoryRef"
+          }
+        },
+        "summaryRole": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "system",
+            "assistant"
+          ]
+        },
+        "replacement": {
+          "type": "array",
+          "items": {
+            "$ref": "modelwire-neutral.schema.json#/$defs/Message"
+          }
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "compactionId",
+        "createdSeq"
+      ],
+      "description": "A compaction as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "ConfigOption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "mode",
+            "model",
+            "model_config",
+            "speed",
+            "thought_level"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "select",
+            "boolean"
+          ]
+        },
+        "currentValue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "type": "array",
+          "description": "v1:SessionConfigSelectOptions"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "currentValue"
+      ],
+      "description": "v1:SessionConfigOption; options may be absent (§4.3).",
+      "additionalProperties": false
+    },
+    "Content": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "part"
+            },
+            "part": {
+              "$ref": "modelwire-neutral.schema.json#/$defs/Part"
+            },
+            "meta": {
+              "$ref": "#/$defs/ContentMeta"
+            },
+            "extra": {
+              "$ref": "#/$defs/Extra"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "resource_link"
+            },
+            "link": {
+              "$ref": "#/$defs/ResourceLink"
+            },
+            "delivery": {
+              "type": "string",
+              "maxLength": 255,
+              "enum": [
+                "none",
+                "expanded"
+              ]
+            },
+            "expansion": {
+              "type": "array",
+              "items": {
+                "$ref": "modelwire-neutral.schema.json#/$defs/Part"
+              }
+            },
+            "extra": {
+              "$ref": "#/$defs/Extra"
+            }
+          },
+          "required": [
+            "kind",
+            "link"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ContentMeta": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "annotations": {
+          "type": "object",
+          "description": "v1:Annotations"
+        },
+        "embedded": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "text",
+            "blob"
+          ]
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Detail": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "command",
+            "file_change",
+            "read",
+            "search",
+            "fetch",
+            "todo",
+            "plan_exit",
+            "question",
+            "subagent",
+            "watch",
+            "mcp",
+            "tool"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "background": {
+          "type": "boolean"
+        },
+        "terminalId": {
+          "$ref": "#/$defs/Id"
+        },
+        "output": {
+          "type": "string"
+        },
+        "stdout": {
+          "type": "string"
+        },
+        "stderr": {
+          "type": "string"
+        },
+        "exitCode": {
+          "type": "integer"
+        },
+        "signal": {
+          "type": "string"
+        },
+        "timedOut": {
+          "type": "boolean"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommandAction"
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileChange"
+          }
+        },
+        "path": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "query": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "files",
+            "content",
+            "web"
+          ]
+        },
+        "glob": {
+          "type": "string"
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "text": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "url": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "contentType": {
+          "type": "string"
+        },
+        "planId": {
+          "$ref": "#/$defs/Id"
+        },
+        "modeId": {
+          "type": "string"
+        },
+        "requestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "spawn",
+            "send",
+            "wait",
+            "resume",
+            "interrupt",
+            "close",
+            "list"
+          ]
+        },
+        "sessionIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        },
+        "agentType": {
+          "type": "string"
+        },
+        "until": {
+          "$ref": "#/$defs/Time"
+        },
+        "server": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "description": "Patched field by field; type is set once (§7.3). Which fields go with which type is checked by the reducers.",
+      "additionalProperties": false
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Entities": {
+      "type": "object",
+      "properties": {
+        "turn": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/TurnState"
+          }
+        },
+        "step": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/StepState"
+          }
+        },
+        "message": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/MessageState"
+          }
+        },
+        "toolCall": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ToolCallState"
+          }
+        },
+        "terminal": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/TerminalState"
+          }
+        },
+        "request": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/RequestState"
+          }
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/PlanState"
+          }
+        },
+        "compaction": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/CompactionState"
+          }
+        },
+        "hookRun": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/HookRunState"
+          }
+        },
+        "injectedContext": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/InjectedContextState"
+          }
+        },
+        "sessionMessage": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SessionMessageState"
+          }
+        },
+        "subagent": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SubagentState"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Every entity by kind, then id, in its state schema."
+    },
+    "EntityKind": {
+      "type": "string",
+      "maxLength": 255,
+      "enum": [
+        "session",
+        "turn",
+        "step",
+        "message",
+        "toolCall",
+        "terminal",
+        "request",
+        "plan",
+        "planEntry",
+        "compaction",
+        "hookRun",
+        "injectedContext",
+        "sessionMessage",
+        "subagent"
+      ]
+    },
+    "EntityRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/EntityKind"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "planId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "Entry": {
+      "type": "object",
+      "properties": {
+        "seq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "at": {
+          "$ref": "#/$defs/Time"
+        },
+        "turnId": {
+          "$ref": "#/$defs/Id"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "affectsHistory": {
+          "type": "boolean"
+        },
+        "update": {
+          "$ref": "#/$defs/Update"
+        }
+      },
+      "required": [
+        "seq",
+        "update"
+      ],
+      "additionalProperties": false
+    },
+    "ErrorInfo": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "model": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Error"
+        },
+        "retry": {
+          "type": "object",
+          "properties": {
+            "attempt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxAttempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "delayMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "data": {}
+      },
+      "required": [
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "Extra": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      },
+      "description": "Native leftovers by codec, then field (§19)."
+    },
+    "FileChange": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "add",
+            "delete",
+            "modify",
+            "move",
+            "copy",
+            "write"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "oldPath": {
+          "type": "string"
+        },
+        "oldText": {
+          "type": "string"
+        },
+        "newText": {
+          "type": "string"
+        },
+        "patch": {
+          "type": "string"
+        },
+        "edits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "oldText": {
+                "type": "string"
+              },
+              "newText": {
+                "type": "string"
+              },
+              "replaceAll": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "oldText",
+              "newText"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "fileType": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "text",
+            "binary",
+            "directory",
+            "symlink"
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "ForkedFrom": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "fork",
+            "branch"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/EntityRef"
+        }
+      },
+      "required": [
+        "sessionId",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "Header": {
+      "type": "object",
+      "properties": {
+        "agentwire": {
+          "const": 1
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "codec": {
+          "type": "string"
+        },
+        "codecVersion": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "live",
+            "transcript",
+            "imported"
+          ]
+        },
+        "history": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "exact",
+            "partial",
+            "display_only"
+          ]
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "truncatedBefore": {
+          "$ref": "#/$defs/Seq"
+        },
+        "unreported": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UnreportedContext"
+          }
+        }
+      },
+      "required": [
+        "agentwire",
+        "namespace",
+        "sessionId",
+        "history"
+      ],
+      "additionalProperties": false
+    },
+    "HistoryRef": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "part": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "HookRunPatch": {
+      "type": "object",
+      "properties": {
+        "hookId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "event": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "name": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "running",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "output": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "exitCode": {
+          "type": "integer",
+          "x-agentwire-class": "set-once"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "hookId"
+      ],
+      "description": "What updates of a hookRun carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "HookRunState": {
+      "type": "object",
+      "properties": {
+        "hookId": {
+          "$ref": "#/$defs/Id"
+        },
+        "event": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "running",
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "output": {
+          "type": "string"
+        },
+        "exitCode": {
+          "type": "integer"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "hookId",
+        "createdSeq"
+      ],
+      "description": "A hookRun as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "Id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^n:[^\\x00-\\x1f\\x7f]{1,200}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^d:[a-z2-7]{32}$"
+        }
+      ],
+      "description": "A persistent id (§2.3). The 200-byte bound of n: ids is checked by package validate (bytes, not characters)."
+    },
+    "Implementation": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "InjectedContextPatch": {
+      "type": "object",
+      "properties": {
+        "contextId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "nativeType": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          },
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "contextId"
+      ],
+      "description": "What updates of a injectedContext carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "InjectedContextState": {
+      "type": "object",
+      "properties": {
+        "contextId": {
+          "$ref": "#/$defs/Id"
+        },
+        "nativeType": {
+          "type": "string"
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          }
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "contextId",
+        "createdSeq"
+      ],
+      "description": "A injectedContext as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "LossKind": {
+      "type": "string",
+      "maxLength": 255,
+      "examples": [
+        "dropped",
+        "omitted",
+        "truncated",
+        "unreconciled",
+        "resource_exhausted",
+        "unreadable",
+        "conflict",
+        "invalid",
+        "late_chunk",
+        "seq_conflict",
+        "checkpoint_refused",
+        "summarized",
+        "redacted"
+      ]
+    },
+    "LossRecord": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/LossKind"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "detail": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "MessagePatch": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "live",
+            "final",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "delivery": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "prompt",
+            "steer",
+            "queued"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "deliveryState": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "pending",
+            "delivered",
+            "withdrawn"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "deliveredTurnId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "contextContent": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "actionId": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "command",
+            "synthetic"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "command": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "input": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "x-agentwire-class": "set-once"
+        },
+        "causedBy": {
+          "$ref": "#/$defs/EntityRef",
+          "x-agentwire-class": "set-once"
+        },
+        "model": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "cancelledKept": {
+          "type": "boolean",
+          "x-agentwire-class": "set-once"
+        },
+        "phase": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "commentary",
+            "final_answer"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "messageId"
+      ],
+      "description": "What updates of a message carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "MessageState": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "$ref": "#/$defs/Id"
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          }
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "live",
+            "final",
+            "cancelled"
+          ]
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id"
+        },
+        "delivery": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "prompt",
+            "steer",
+            "queued"
+          ]
+        },
+        "deliveryState": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "pending",
+            "delivered",
+            "withdrawn"
+          ]
+        },
+        "deliveredTurnId": {
+          "$ref": "#/$defs/Id"
+        },
+        "contextContent": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          }
+        },
+        "actionId": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "command",
+            "synthetic"
+          ]
+        },
+        "command": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "input": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "causedBy": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "model": {
+          "type": "string"
+        },
+        "cancelledKept": {
+          "type": "boolean"
+        },
+        "phase": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "commentary",
+            "final_answer"
+          ]
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "messageId",
+        "createdSeq"
+      ],
+      "description": "A message as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "ModeState": {
+      "type": "object",
+      "properties": {
+        "currentModeId": {
+          "type": "string"
+        },
+        "availableModes": {
+          "type": "array",
+          "description": "[v1:SessionMode]"
+        }
+      },
+      "required": [
+        "currentModeId"
+      ],
+      "additionalProperties": false
+    },
+    "Native": {
+      "type": "object",
+      "properties": {
+        "codec": {
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 1279
+            },
+            {
+              "$ref": "#/$defs/NativeIdDigest"
+            }
+          ]
+        },
+        "correlation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "type": {
+          "type": "string"
+        },
+        "idAbsent": {
+          "type": "boolean"
+        }
+      },
+      "description": "§2.3, §19. A native id over its bound is kept as {bytes, sha256}; idAbsent: the protocol sent no id.",
+      "additionalProperties": false
+    },
+    "NativeIdDigest": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": [
+        "bytes",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "Omitted": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "bounds",
+            "redacted"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytesAtLeast": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/Digest"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "additionalProperties": false
+    },
+    "OutputRef": {
+      "$ref": "#/$defs/HistoryRef"
+    },
+    "Permission": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "subject": {
+          "$ref": "#/$defs/Subject"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PermissionOption"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rule"
+          }
+        },
+        "reason": {
+          "type": "string"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "PermissionOption": {
+      "type": "object",
+      "properties": {
+        "optionId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "allow_once",
+            "allow_always",
+            "reject_once",
+            "reject_always"
+          ]
+        }
+      },
+      "required": [
+        "optionId",
+        "name",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "PlanEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "content": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "pending",
+            "in_progress",
+            "completed"
+          ]
+        },
+        "activeForm": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "content",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "PlanEntryPatch": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "content": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "pending",
+            "in_progress",
+            "completed"
+          ]
+        },
+        "activeForm": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "An entry operation's entry (§10.1): the id and the fields it replaces.",
+      "additionalProperties": false
+    },
+    "PlanPatch": {
+      "type": "object",
+      "properties": {
+        "planId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "items",
+            "markdown"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlanEntry"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "content": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "path": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "explanation": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "complete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "planId"
+      ],
+      "description": "What updates of a plan carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "PlanState": {
+      "type": "object",
+      "properties": {
+        "planId": {
+          "$ref": "#/$defs/Id"
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "items",
+            "markdown"
+          ]
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlanEntry"
+          }
+        },
+        "content": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "planId",
+        "createdSeq"
+      ],
+      "description": "A plan as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "Projection": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "array",
+          "items": {
+            "$ref": "modelwire-neutral.schema.json#/$defs/Part"
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ToolInfo"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "modelwire-neutral.schema.json#/$defs/Message"
+          }
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Reason"
+          }
+        },
+        "unreported": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UnreportedContext"
+          }
+        },
+        "origin": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "messages",
+        "complete",
+        "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "Question": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "header": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "multiSelect": {
+          "type": "boolean"
+        },
+        "allowOther": {
+          "type": "boolean"
+        },
+        "secret": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    "QuestionRequest": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "mode": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "form",
+            "url"
+          ]
+        },
+        "schema": {
+          "type": "object",
+          "description": "v1:ElicitationSchema"
+        },
+        "url": {
+          "type": "string"
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Question"
+          }
+        }
+      },
+      "required": [
+        "message",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "Reason": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "log_not_exact",
+            "unknown_position",
+            "unknown_delivery",
+            "unknown_order",
+            "reference_delivery",
+            "missing_output",
+            "output_ref_out_of_range",
+            "compaction_unreconstructible",
+            "cancelled_content",
+            "incomplete_entity",
+            "unknown_update",
+            "required_feature",
+            "not_authoritative",
+            "data_lost",
+            "missing_reference"
+          ]
+        },
+        "ref": {
+          "$ref": "#/$defs/EntityRef"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "RequestPatch": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "permission",
+            "question"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "patchable"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "pending",
+            "submitted",
+            "answered",
+            "cancelled",
+            "expired"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "permission": {
+          "$ref": "#/$defs/Permission",
+          "x-agentwire-class": "patchable"
+        },
+        "question": {
+          "$ref": "#/$defs/QuestionRequest",
+          "x-agentwire-class": "patchable"
+        },
+        "presentedInput": {
+          "x-agentwire-class": "patchable"
+        },
+        "inputDigest": {
+          "$ref": "#/$defs/Digest",
+          "x-agentwire-class": "patchable"
+        },
+        "answer": {
+          "$ref": "#/$defs/Answer",
+          "x-agentwire-class": "set-once"
+        },
+        "answeredBy": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "policy",
+            "hook"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "requestId"
+      ],
+      "description": "What updates of a request carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "RequestState": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "$ref": "#/$defs/Id"
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "permission",
+            "question"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "pending",
+            "submitted",
+            "answered",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "permission": {
+          "$ref": "#/$defs/Permission"
+        },
+        "question": {
+          "$ref": "#/$defs/QuestionRequest"
+        },
+        "presentedInput": {},
+        "inputDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "answer": {
+          "$ref": "#/$defs/Answer"
+        },
+        "answeredBy": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "policy",
+            "hook"
+          ]
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "requestId",
+        "createdSeq"
+      ],
+      "description": "A request as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "ResourceLink": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "annotations": {
+          "type": "object",
+          "description": "v1:Annotations"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        }
+      },
+      "required": [
+        "uri",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Retracted": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/Time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Rule": {
+      "type": "object",
+      "properties": {
+        "optionId": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "session",
+            "project",
+            "user"
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "value": {}
+      },
+      "required": [
+        "optionId",
+        "kind",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "Seq": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "description": "Decimal uint64 (§3.1). The upper bound 18446744073709551615 is checked by package validate."
+    },
+    "SessionMessagePatch": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "correlationId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "senderSessionId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "recipientSessionId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "senderMessageId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "recipientMessageId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "messageId"
+      ],
+      "description": "What updates of a sessionMessage carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "SessionMessageState": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "$ref": "#/$defs/Id"
+        },
+        "correlationId": {
+          "$ref": "#/$defs/Id"
+        },
+        "senderSessionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "recipientSessionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "senderMessageId": {
+          "$ref": "#/$defs/Id"
+        },
+        "recipientMessageId": {
+          "$ref": "#/$defs/Id"
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          }
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "messageId",
+        "createdSeq"
+      ],
+      "description": "A sessionMessage as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "SessionPatch": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "parentSessionId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "cwd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "additionalDirectories": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "agent": {
+          "$ref": "#/$defs/Implementation",
+          "x-agentwire-class": "set-once"
+        },
+        "systemPrompt": {
+          "$ref": "#/$defs/SystemPrompt",
+          "x-agentwire-class": "patchable"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ToolInfo"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "mcpServers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "forkedFrom": {
+          "$ref": "#/$defs/ForkedFrom",
+          "x-agentwire-class": "set-once"
+        },
+        "agentType": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "unresolvedParent": {
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sessionId"
+      ],
+      "description": "What updates of a session carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "SessionState": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "parentSessionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "additionalDirectories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "agent": {
+          "$ref": "#/$defs/Implementation"
+        },
+        "systemPrompt": {
+          "$ref": "#/$defs/SystemPrompt"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ToolInfo"
+          }
+        },
+        "mcpServers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "forkedFrom": {
+          "$ref": "#/$defs/ForkedFrom"
+        },
+        "agentType": {
+          "type": "string"
+        },
+        "unresolvedParent": {},
+        "state": {
+          "$ref": "#/$defs/WorkState"
+        },
+        "configOptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConfigOption"
+          }
+        },
+        "modes": {
+          "$ref": "#/$defs/ModeState"
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Command"
+          }
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage"
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "sessionId"
+      ],
+      "description": "A session as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "State_": {
+      "type": "object",
+      "properties": {
+        "session": {
+          "$ref": "#/$defs/SessionState"
+        },
+        "entities": {
+          "$ref": "#/$defs/Entities"
+        }
+      },
+      "required": [
+        "session",
+        "entities"
+      ],
+      "description": "The folded state conformance vectors compare: the session and every entity.",
+      "additionalProperties": false
+    },
+    "StepPatch": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "turnId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "responseId": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "retryOf": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "model": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "pending",
+            "running",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "stopReason": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/StopReason",
+          "x-agentwire-class": "set-once"
+        },
+        "stopDetail": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "usage": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Usage",
+          "x-agentwire-class": "patchable"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HistoryRef"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "output": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputRef"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "seqOrderIsModelOrder": {
+          "type": "boolean",
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "stepId"
+      ],
+      "description": "What updates of a step carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "StepState": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "$ref": "#/$defs/Id"
+        },
+        "turnId": {
+          "$ref": "#/$defs/Id"
+        },
+        "responseId": {
+          "type": "string"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retryOf": {
+          "$ref": "#/$defs/Id"
+        },
+        "model": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "pending",
+            "running",
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "stopReason": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/StopReason"
+        },
+        "stopDetail": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Usage"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HistoryRef"
+          }
+        },
+        "output": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputRef"
+          }
+        },
+        "seqOrderIsModelOrder": {
+          "type": "boolean"
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "stepId",
+        "createdSeq"
+      ],
+      "description": "A step as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "StopReason": {
+      "type": "string",
+      "maxLength": 255,
+      "examples": [
+        "end_turn",
+        "max_tokens",
+        "max_turn_requests",
+        "refusal",
+        "cancelled",
+        "error",
+        "max_budget",
+        "interrupted"
+      ]
+    },
+    "SubagentPatch": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "capabilities": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "cwd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "additionalDirectories": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "agentType": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sessionId"
+      ],
+      "description": "What updates of a subagent carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "SubagentState": {
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "state": {
+          "$ref": "#/$defs/WorkState"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "additionalDirectories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "agentType": {
+          "type": "string"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "sessionId",
+        "createdSeq"
+      ],
+      "description": "A subagent as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "Subject": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "tool_call",
+            "command",
+            "network",
+            "permissions"
+          ]
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "command": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "terminalId": {
+          "$ref": "#/$defs/Id"
+        },
+        "host": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "permissions": {}
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "SystemPrompt": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "append",
+            "override"
+          ]
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          }
+        }
+      },
+      "required": [
+        "mode",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "TerminalPatch": {
+      "type": "object",
+      "properties": {
+        "terminalId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "command": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "cwd": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "output": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "exitStatus": {
+          "type": "object",
+          "properties": {
+            "exitCode": {
+              "type": "integer"
+            },
+            "signal": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "x-agentwire-class": "set-once"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "terminalId"
+      ],
+      "description": "What updates of a terminal carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "TerminalState": {
+      "type": "object",
+      "properties": {
+        "terminalId": {
+          "$ref": "#/$defs/Id"
+        },
+        "command": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "output": {
+          "type": "string"
+        },
+        "exitStatus": {
+          "type": "object",
+          "properties": {
+            "exitCode": {
+              "type": "integer"
+            },
+            "signal": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "terminalId",
+        "createdSeq"
+      ],
+      "description": "A terminal as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "Time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ToolCallContent": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "content"
+            },
+            "content": {
+              "$ref": "#/$defs/Content"
+            }
+          },
+          "required": [
+            "type",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "diff"
+            },
+            "path": {
+              "type": "string"
+            },
+            "oldText": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "newText": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "path",
+            "newText"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "terminal"
+            },
+            "terminalId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "type",
+            "terminalId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "session"
+            },
+            "sessionId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "type",
+            "sessionId"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ToolCallPatch": {
+      "type": "object",
+      "properties": {
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "title": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "name": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "kind": {
+          "$ref": "#/$defs/ToolKind",
+          "x-agentwire-class": "patchable"
+        },
+        "status": {
+          "$ref": "#/$defs/ToolCallStatus",
+          "x-agentwire-class": "patchable"
+        },
+        "input": {
+          "x-agentwire-class": "patchable-while-pending"
+        },
+        "dispatchedInput": {
+          "x-agentwire-class": "set-once"
+        },
+        "modelPart": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Part",
+          "x-agentwire-class": "set-once"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ToolCallContent"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "locations": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "rawOutput": {
+          "x-agentwire-class": "patchable"
+        },
+        "detail": {
+          "$ref": "#/$defs/Detail",
+          "x-agentwire-class": "patchable"
+        },
+        "result": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/ToolResult",
+          "x-agentwire-class": "patchable"
+        },
+        "contextResult": {
+          "anyOf": [
+            {
+              "$ref": "modelwire-neutral.schema.json#/$defs/ToolResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "contextOmitted": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "modelResultPart": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Part",
+          "x-agentwire-class": "patchable"
+        },
+        "resultDelivery": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "delivered",
+            "not_delivered"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "server": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "parentToolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "initiator": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "model",
+            "user"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "toolCallId"
+      ],
+      "description": "What updates of a toolCall carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "ToolCallState": {
+      "type": "object",
+      "properties": {
+        "toolCallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ToolKind"
+        },
+        "status": {
+          "$ref": "#/$defs/ToolCallStatus"
+        },
+        "input": {},
+        "dispatchedInput": {},
+        "modelPart": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Part"
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ToolCallContent"
+          }
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rawOutput": {},
+        "detail": {
+          "$ref": "#/$defs/Detail"
+        },
+        "result": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/ToolResult"
+        },
+        "contextResult": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/ToolResult"
+        },
+        "contextOmitted": {
+          "type": "boolean"
+        },
+        "modelResultPart": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Part"
+        },
+        "resultDelivery": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "delivered",
+            "not_delivered"
+          ]
+        },
+        "server": {
+          "type": "string"
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id"
+        },
+        "parentToolCallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "initiator": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "model",
+            "user"
+          ]
+        },
+        "startedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "toolCallId",
+        "createdSeq"
+      ],
+      "description": "A toolCall as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "ToolCallStatus": {
+      "type": "string",
+      "maxLength": 255,
+      "examples": [
+        "pending",
+        "in_progress",
+        "paused",
+        "completed",
+        "failed",
+        "cancelled",
+        "declined",
+        "interrupted"
+      ]
+    },
+    "ToolInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "server": {
+          "type": "string"
+        },
+        "inputSchema": {}
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "ToolKind": {
+      "type": "string",
+      "maxLength": 255,
+      "examples": [
+        "read",
+        "edit",
+        "delete",
+        "move",
+        "search",
+        "execute",
+        "think",
+        "fetch",
+        "switch_mode",
+        "other"
+      ]
+    },
+    "Truncated": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "originalBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "originalCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "additionalProperties": false
+    },
+    "TurnPatch": {
+      "type": "object",
+      "properties": {
+        "turnId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "running",
+            "completed"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "promptMessageId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "causedBy": {
+          "$ref": "#/$defs/EntityRef",
+          "x-agentwire-class": "set-once"
+        },
+        "cancellation": {
+          "$ref": "#/$defs/Cancellation",
+          "x-agentwire-class": "set-once"
+        },
+        "stopReason": {
+          "$ref": "#/$defs/StopReason",
+          "x-agentwire-class": "set-once"
+        },
+        "error": {
+          "$ref": "#/$defs/ErrorInfo",
+          "x-agentwire-class": "set-once"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "usage": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Usage",
+          "x-agentwire-class": "patchable"
+        },
+        "cost": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Cost",
+          "x-agentwire-class": "patchable"
+        },
+        "modelRequests": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "patchable"
+        },
+        "diff": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "turnId"
+      ],
+      "description": "What updates of a turn carry (§3.2): the id, and any other field.",
+      "additionalProperties": false
+    },
+    "TurnState": {
+      "type": "object",
+      "properties": {
+        "turnId": {
+          "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "running",
+            "completed"
+          ]
+        },
+        "promptMessageId": {
+          "$ref": "#/$defs/Id"
+        },
+        "causedBy": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "cancellation": {
+          "$ref": "#/$defs/Cancellation"
+        },
+        "stopReason": {
+          "$ref": "#/$defs/StopReason"
+        },
+        "error": {
+          "$ref": "#/$defs/ErrorInfo"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "usage": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Usage"
+        },
+        "cost": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Cost"
+        },
+        "modelRequests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "diff": {
+          "type": "string"
+        },
+        "native": {
+          "$ref": "#/$defs/Native"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra"
+        },
+        "retracted": {
+          "$ref": "#/$defs/Retracted"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          }
+        },
+        "incomplete": {
+          "type": "boolean"
+        },
+        "createdSeq": {
+          "$ref": "#/$defs/Seq"
+        }
+      },
+      "required": [
+        "turnId",
+        "createdSeq"
+      ],
+      "description": "A turn as the fold holds it (§3.2), with createdSeq.",
+      "additionalProperties": false
+    },
+    "UnreportedContext": {
+      "type": "string",
+      "maxLength": 255,
+      "examples": [
+        "system_prompt",
+        "tool_definitions",
+        "injected_context"
+      ]
+    },
+    "Update": {
+      "type": "object",
+      "required": [
+        "sessionUpdate"
+      ],
+      "properties": {
+        "sessionUpdate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "agent_message"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_agent_message"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "agent_message_chunk"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_agent_message_chunk"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "agent_thought"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_agent_thought"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "agent_thought_chunk"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_agent_thought_chunk"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "available_commands_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_available_commands_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "checkpoint"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_checkpoint"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "compaction_summary_chunk"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_compaction_summary_chunk"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "compaction_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_compaction_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "config_option_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_config_option_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "current_mode_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_current_mode_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "error"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_error"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "hook_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_hook_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "injected_context_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_injected_context_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "loss"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_loss"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "notice"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_notice"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "plan"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_plan"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "plan_entry_removed"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_plan_entry_removed"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "plan_entry_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_plan_entry_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "plan_removed"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_plan_removed"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "plan_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_plan_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "raw"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_raw"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "request_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_request_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "session_info_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_session_info_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "session_message"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_session_message"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "session_message_chunk"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_session_message_chunk"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "state_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_state_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "step_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_step_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "subagent_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_subagent_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "terminal_output_chunk"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_terminal_output_chunk"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "terminal_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_terminal_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "tool_call_content_chunk"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_tool_call_content_chunk"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "tool_call_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_tool_call_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "turn_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_turn_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "usage_update"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_usage_update"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "user_message"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_user_message"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sessionUpdate": {
+                "const": "user_message_chunk"
+              }
+            },
+            "required": [
+              "sessionUpdate"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Update_user_message_chunk"
+          }
+        }
+      ],
+      "description": "Known update types are validated; unknown ones are kept and skipped (§3.6)."
+    },
+    "Update_agent_message": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "agent_message"
+        },
+        "messageId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "live",
+            "final",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "delivery": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "prompt",
+            "steer",
+            "queued"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "deliveryState": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "pending",
+            "delivered",
+            "withdrawn"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "deliveredTurnId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "contextContent": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "actionId": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "command",
+            "synthetic"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "command": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "input": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "x-agentwire-class": "set-once"
+        },
+        "causedBy": {
+          "$ref": "#/$defs/EntityRef",
+          "x-agentwire-class": "set-once"
+        },
+        "model": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "cancelledKept": {
+          "type": "boolean",
+          "x-agentwire-class": "set-once"
+        },
+        "phase": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "commentary",
+            "final_answer"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "messageId"
+      ]
+    },
+    "Update_agent_message_chunk": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "agent_message_chunk"
+            },
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            },
+            "extra": {
+              "$ref": "#/$defs/Extra"
+            },
+            "content": {
+              "$ref": "#/$defs/Content"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "messageId",
+            "content"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "agent_message_chunk"
+            },
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            },
+            "extra": {
+              "$ref": "#/$defs/Extra"
+            },
+            "delta": {
+              "$ref": "modelwire-neutral.schema.json#/$defs/Delta"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "messageId",
+            "delta"
+          ]
+        }
+      ]
+    },
+    "Update_agent_thought": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "agent_thought"
+        },
+        "messageId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "live",
+            "final",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "delivery": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "prompt",
+            "steer",
+            "queued"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "deliveryState": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "pending",
+            "delivered",
+            "withdrawn"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "deliveredTurnId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "contextContent": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "actionId": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "command",
+            "synthetic"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "command": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "input": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "x-agentwire-class": "set-once"
+        },
+        "causedBy": {
+          "$ref": "#/$defs/EntityRef",
+          "x-agentwire-class": "set-once"
+        },
+        "model": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "cancelledKept": {
+          "type": "boolean",
+          "x-agentwire-class": "set-once"
+        },
+        "phase": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "commentary",
+            "final_answer"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "messageId"
+      ]
+    },
+    "Update_agent_thought_chunk": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "agent_thought_chunk"
+            },
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            },
+            "extra": {
+              "$ref": "#/$defs/Extra"
+            },
+            "content": {
+              "$ref": "#/$defs/Content"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "messageId",
+            "content"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "agent_thought_chunk"
+            },
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            },
+            "extra": {
+              "$ref": "#/$defs/Extra"
+            },
+            "delta": {
+              "$ref": "modelwire-neutral.schema.json#/$defs/Delta"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "messageId",
+            "delta"
+          ]
+        }
+      ]
+    },
+    "Update_available_commands_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "available_commands_update"
+        },
+        "availableCommands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Command"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "availableCommands"
+      ]
+    },
+    "Update_checkpoint": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "checkpoint"
+        },
+        "checkpointId": {
+          "$ref": "#/$defs/Id"
+        },
+        "asOfSeq": {
+          "$ref": "#/$defs/Seq"
+        },
+        "part": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stateDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "state": {
+          "$ref": "#/$defs/CheckpointState"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "checkpointId",
+        "asOfSeq",
+        "part",
+        "parts",
+        "stateDigest",
+        "state"
+      ]
+    },
+    "Update_compaction_summary_chunk": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "compaction_summary_chunk"
+            },
+            "compactionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "content": {
+              "$ref": "#/$defs/Content"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "compactionId",
+            "content"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "compaction_summary_chunk"
+            },
+            "compactionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "delta": {
+              "$ref": "modelwire-neutral.schema.json#/$defs/Delta"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "compactionId",
+            "delta"
+          ]
+        }
+      ]
+    },
+    "Update_compaction_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "compaction_update"
+        },
+        "compactionId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "in_progress",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "trigger": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "manual",
+            "auto"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "instructions": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "tokensBefore": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "tokensAfter": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "replaces": {
+          "type": "object",
+          "properties": {
+            "through": {
+              "$ref": "#/$defs/HistoryRef"
+            }
+          },
+          "required": [
+            "through"
+          ],
+          "additionalProperties": false,
+          "x-agentwire-class": "set-once"
+        },
+        "retained": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HistoryRef"
+          },
+          "x-agentwire-class": "set-once"
+        },
+        "summaryRole": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "system",
+            "assistant"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "replacement": {
+          "type": "array",
+          "items": {
+            "$ref": "modelwire-neutral.schema.json#/$defs/Message"
+          },
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "compactionId"
+      ]
+    },
+    "Update_config_option_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "config_option_update"
+        },
+        "configOptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ConfigOption"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "configOptions"
+      ]
+    },
+    "Update_current_mode_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "current_mode_update"
+        },
+        "currentModeId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "currentModeId"
+      ]
+    },
+    "Update_error": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "error"
+        },
+        "message": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "model": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Error"
+        },
+        "retry": {
+          "type": "object",
+          "properties": {
+            "attempt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxAttempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "delayMs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "ref": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "data": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "message"
+      ]
+    },
+    "Update_hook_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "hook_update"
+        },
+        "hookId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "event": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "name": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "running",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "output": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "exitCode": {
+          "type": "integer",
+          "x-agentwire-class": "set-once"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "hookId"
+      ]
+    },
+    "Update_injected_context_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "injected_context_update"
+        },
+        "contextId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "nativeType": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          },
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "contextId"
+      ]
+    },
+    "Update_loss": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "loss"
+        },
+        "kind": {
+          "$ref": "#/$defs/LossKind"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "detail": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "kind"
+      ]
+    },
+    "Update_notice": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "notice"
+        },
+        "severity": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "severity",
+        "title"
+      ]
+    },
+    "Update_plan": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "plan"
+        },
+        "planId": {
+          "$ref": "#/$defs/Id"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlanEntry"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "entries"
+      ]
+    },
+    "Update_plan_entry_removed": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "plan_entry_removed"
+        },
+        "planId": {
+          "$ref": "#/$defs/Id"
+        },
+        "entryId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "planId",
+        "entryId"
+      ]
+    },
+    "Update_plan_entry_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "plan_entry_update"
+        },
+        "planId": {
+          "$ref": "#/$defs/Id"
+        },
+        "entry": {
+          "$ref": "#/$defs/PlanEntryPatch"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "planId",
+        "entry"
+      ]
+    },
+    "Update_plan_removed": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "plan_removed"
+        },
+        "planId": {
+          "$ref": "#/$defs/Id"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "planId"
+      ]
+    },
+    "Update_plan_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "plan_update"
+        },
+        "planId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "items",
+            "markdown"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlanEntry"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "content": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "path": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "explanation": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "complete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "planId",
+        "type"
+      ]
+    },
+    "Update_raw": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "raw"
+        },
+        "codec": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "data": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "codec",
+        "type"
+      ]
+    },
+    "Update_request_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "request_update"
+        },
+        "requestId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "permission",
+            "question"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "patchable"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "pending",
+            "submitted",
+            "answered",
+            "cancelled",
+            "expired"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "permission": {
+          "$ref": "#/$defs/Permission",
+          "x-agentwire-class": "patchable"
+        },
+        "question": {
+          "$ref": "#/$defs/QuestionRequest",
+          "x-agentwire-class": "patchable"
+        },
+        "presentedInput": {
+          "x-agentwire-class": "patchable"
+        },
+        "inputDigest": {
+          "$ref": "#/$defs/Digest",
+          "x-agentwire-class": "patchable"
+        },
+        "answer": {
+          "$ref": "#/$defs/Answer",
+          "x-agentwire-class": "set-once"
+        },
+        "answeredBy": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "policy",
+            "hook"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "requestId"
+      ]
+    },
+    "Update_session_info_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "session_info_update"
+        },
+        "parentSessionId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "cwd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "additionalDirectories": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "updatedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "agent": {
+          "$ref": "#/$defs/Implementation",
+          "x-agentwire-class": "set-once"
+        },
+        "systemPrompt": {
+          "$ref": "#/$defs/SystemPrompt",
+          "x-agentwire-class": "patchable"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ToolInfo"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "mcpServers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "forkedFrom": {
+          "$ref": "#/$defs/ForkedFrom",
+          "x-agentwire-class": "set-once"
+        },
+        "agentType": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "unresolvedParent": {
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate"
+      ]
+    },
+    "Update_session_message": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "session_message"
+        },
+        "messageId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "correlationId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "senderSessionId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "recipientSessionId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "senderMessageId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "recipientMessageId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "messageId"
+      ]
+    },
+    "Update_session_message_chunk": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "session_message_chunk"
+            },
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            },
+            "content": {
+              "$ref": "#/$defs/Content"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "messageId",
+            "content"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "session_message_chunk"
+            },
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            },
+            "delta": {
+              "$ref": "modelwire-neutral.schema.json#/$defs/Delta"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "messageId",
+            "delta"
+          ]
+        }
+      ]
+    },
+    "Update_state_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "state_update"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "state"
+      ]
+    },
+    "Update_step_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "step_update"
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "turnId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "responseId": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "retryOf": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "model": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "pending",
+            "running",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "stopReason": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/StopReason",
+          "x-agentwire-class": "set-once"
+        },
+        "stopDetail": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "usage": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Usage",
+          "x-agentwire-class": "patchable"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HistoryRef"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "output": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputRef"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "seqOrderIsModelOrder": {
+          "type": "boolean",
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "stepId"
+      ]
+    },
+    "Update_subagent_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "subagent_update"
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "capabilities": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WorkState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "cwd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "additionalDirectories": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "agentType": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "sessionId"
+      ]
+    },
+    "Update_terminal_output_chunk": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "terminal_output_chunk"
+        },
+        "terminalId": {
+          "$ref": "#/$defs/Id"
+        },
+        "data": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "terminalId",
+        "data"
+      ]
+    },
+    "Update_terminal_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "terminal_update"
+        },
+        "terminalId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "command": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "cwd": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "output": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "exitStatus": {
+          "type": "object",
+          "properties": {
+            "exitCode": {
+              "type": "integer"
+            },
+            "signal": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "x-agentwire-class": "set-once"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "terminalId"
+      ]
+    },
+    "Update_tool_call_content_chunk": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "tool_call_content_chunk"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id"
+        },
+        "content": {
+          "$ref": "#/$defs/ToolCallContent"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "toolCallId",
+        "content"
+      ]
+    },
+    "Update_tool_call_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "tool_call_update"
+        },
+        "toolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "title": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "name": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "kind": {
+          "$ref": "#/$defs/ToolKind",
+          "x-agentwire-class": "patchable"
+        },
+        "status": {
+          "$ref": "#/$defs/ToolCallStatus",
+          "x-agentwire-class": "patchable"
+        },
+        "input": {
+          "x-agentwire-class": "patchable-while-pending"
+        },
+        "dispatchedInput": {
+          "x-agentwire-class": "set-once"
+        },
+        "modelPart": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Part",
+          "x-agentwire-class": "set-once"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ToolCallContent"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "locations": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "rawOutput": {
+          "x-agentwire-class": "patchable"
+        },
+        "detail": {
+          "$ref": "#/$defs/Detail",
+          "x-agentwire-class": "patchable"
+        },
+        "result": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/ToolResult",
+          "x-agentwire-class": "patchable"
+        },
+        "contextResult": {
+          "anyOf": [
+            {
+              "$ref": "modelwire-neutral.schema.json#/$defs/ToolResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "contextOmitted": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "modelResultPart": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Part",
+          "x-agentwire-class": "patchable"
+        },
+        "resultDelivery": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "delivered",
+            "not_delivered"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "server": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "parentToolCallId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "initiator": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "model",
+            "user"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "toolCallId"
+      ]
+    },
+    "Update_turn_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "turn_update"
+        },
+        "turnId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "running",
+            "completed"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "promptMessageId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "causedBy": {
+          "$ref": "#/$defs/EntityRef",
+          "x-agentwire-class": "set-once"
+        },
+        "cancellation": {
+          "$ref": "#/$defs/Cancellation",
+          "x-agentwire-class": "set-once"
+        },
+        "stopReason": {
+          "$ref": "#/$defs/StopReason",
+          "x-agentwire-class": "set-once"
+        },
+        "error": {
+          "$ref": "#/$defs/ErrorInfo",
+          "x-agentwire-class": "set-once"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "set-once"
+        },
+        "usage": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Usage",
+          "x-agentwire-class": "patchable"
+        },
+        "cost": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Cost",
+          "x-agentwire-class": "patchable"
+        },
+        "modelRequests": {
+          "type": "integer",
+          "minimum": 0,
+          "x-agentwire-class": "patchable"
+        },
+        "diff": {
+          "type": "string",
+          "x-agentwire-class": "patchable"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "turnId"
+      ]
+    },
+    "Update_usage_update": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "usage_update"
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Cost"
+        },
+        "total": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Usage"
+        },
+        "byModel": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "usage": {
+                "$ref": "modelwire-neutral.schema.json#/$defs/Usage"
+              },
+              "cost": {
+                "$ref": "modelwire-neutral.schema.json#/$defs/Cost"
+              },
+              "contextWindow": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxOutputTokens": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "rateLimits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "usedPercent": {
+                "type": "number"
+              },
+              "windowMinutes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "resetsAt": {
+                "$ref": "#/$defs/Time"
+              },
+              "status": {
+                "type": "string",
+                "maxLength": 255,
+                "examples": [
+                  "ok",
+                  "warning",
+                  "reached"
+                ]
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate"
+      ]
+    },
+    "Update_user_message": {
+      "type": "object",
+      "properties": {
+        "sessionUpdate": {
+          "const": "user_message"
+        },
+        "messageId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "identity"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "live",
+            "final",
+            "cancelled"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "stepId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "link"
+        },
+        "delivery": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "prompt",
+            "steer",
+            "queued"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "deliveryState": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "pending",
+            "delivered",
+            "withdrawn"
+          ],
+          "x-agentwire-class": "patchable"
+        },
+        "deliveredTurnId": {
+          "$ref": "#/$defs/Id",
+          "x-agentwire-class": "set-once"
+        },
+        "contextContent": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "actionId": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "user",
+            "command",
+            "synthetic"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "command": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "input": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false,
+          "x-agentwire-class": "set-once"
+        },
+        "causedBy": {
+          "$ref": "#/$defs/EntityRef",
+          "x-agentwire-class": "set-once"
+        },
+        "model": {
+          "type": "string",
+          "x-agentwire-class": "set-once"
+        },
+        "cancelledKept": {
+          "type": "boolean",
+          "x-agentwire-class": "set-once"
+        },
+        "phase": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "commentary",
+            "final_answer"
+          ],
+          "x-agentwire-class": "set-once"
+        },
+        "native": {
+          "$ref": "#/$defs/Native",
+          "x-agentwire-class": "set-once"
+        },
+        "extra": {
+          "$ref": "#/$defs/Extra",
+          "x-agentwire-class": "patchable"
+        },
+        "retracted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retracted"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
+        "omitted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Omitted"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Truncated"
+          },
+          "x-agentwire-class": "patchable"
+        },
+        "incomplete": {
+          "type": "boolean",
+          "x-agentwire-class": "patchable"
+        },
+        "correction": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "sessionUpdate",
+        "messageId"
+      ]
+    },
+    "Update_user_message_chunk": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "user_message_chunk"
+            },
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            },
+            "extra": {
+              "$ref": "#/$defs/Extra"
+            },
+            "content": {
+              "$ref": "#/$defs/Content"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "messageId",
+            "content"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sessionUpdate": {
+              "const": "user_message_chunk"
+            },
+            "messageId": {
+              "$ref": "#/$defs/Id"
+            },
+            "extra": {
+              "$ref": "#/$defs/Extra"
+            },
+            "delta": {
+              "$ref": "modelwire-neutral.schema.json#/$defs/Delta"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sessionUpdate",
+            "messageId",
+            "delta"
+          ]
+        }
+      ]
+    },
+    "Usage": {
+      "type": "object",
+      "properties": {
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Cost"
+        },
+        "total": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Usage"
+        },
+        "byModel": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "usage": {
+                "$ref": "modelwire-neutral.schema.json#/$defs/Usage"
+              },
+              "cost": {
+                "$ref": "modelwire-neutral.schema.json#/$defs/Cost"
+              },
+              "contextWindow": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxOutputTokens": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "rateLimits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "usedPercent": {
+                "type": "number"
+              },
+              "windowMinutes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "resetsAt": {
+                "$ref": "#/$defs/Time"
+              },
+              "status": {
+                "type": "string",
+                "maxLength": 255,
+                "examples": [
+                  "ok",
+                  "warning",
+                  "reached"
+                ]
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "WorkState": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "running",
+            "cancelling",
+            "idle",
+            "requires_action",
+            "unknown"
+          ]
+        },
+        "stopReason": {
+          "$ref": "#/$defs/StopReason"
+        },
+        "error": {
+          "$ref": "#/$defs/ErrorInfo"
+        },
+        "background": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

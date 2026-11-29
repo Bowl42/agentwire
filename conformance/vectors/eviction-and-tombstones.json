@@ -1,0 +1,132 @@
+{
+  "description": "Past the live-entity bound the oldest live entity is evicted; a later chunk for it is dropped, never recreating it.",
+  "spec": [
+    "§20.5",
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "1"
+          }
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a2",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "2"
+          }
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a3",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "3"
+          }
+        }
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "more"
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "LiveEntities": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:a2": {
+            "messageId": "n:a2",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "2"
+                }
+              }
+            ],
+            "createdSeq": "2"
+          },
+          "n:a3": {
+            "messageId": "n:a3",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "3"
+                }
+              }
+            ],
+            "createdSeq": "3"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "resource_exhausted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:a1"
+          }
+        ]
+      },
+      {
+        "kind": "resource_exhausted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:a1"
+          }
+        ]
+      }
+    ]
+  }
+}

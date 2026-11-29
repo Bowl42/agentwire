@@ -1,0 +1,155 @@
+{
+  "description": "An unusable checkpoint is reported and the reader falls back to the next usable one.",
+  "spec": [
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cp7",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 2,
+        "stateDigest": "d0f2a2ef9e82ae019c250623511a9af836e0fdc38aba4b936a7293a667920d2e",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "seq": "12",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cp8",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "d0f2a2ef9e82ae019c250623511a9af836e0fdc38aba4b936a7293a667920d2e",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2"
+              },
+              "n:a1": {
+                "messageId": "n:a1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hel"
+                    }
+                  }
+                ],
+                "status": "live",
+                "createdSeq": "5"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Hi"
+                }
+              }
+            ],
+            "delivery": "prompt",
+            "deliveryState": "delivered",
+            "createdSeq": "2"
+          },
+          "n:a1": {
+            "messageId": "n:a1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Hel"
+                }
+              }
+            ],
+            "status": "live",
+            "createdSeq": "5"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "unreadable"
+      }
+    ]
+  }
+}

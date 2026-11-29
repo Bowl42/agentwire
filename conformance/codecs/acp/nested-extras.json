@@ -1,0 +1,52 @@
+{
+  "description": "_meta at every level (the update, a content block, its annotations) comes back in place, nested values intact.",
+  "spec": [
+    "neutral.md §19",
+    "codecs.md §2.3"
+  ],
+  "in": [
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "x",
+              "annotations": {
+                "priority": 1,
+                "_meta": {
+                  "io.example/a": {
+                    "b": [
+                      1,
+                      {
+                        "c": null
+                      }
+                    ]
+                  }
+                }
+              },
+              "_meta": {
+                "io.example/block": {
+                  "deep": {
+                    "er": true
+                  }
+                }
+              }
+            },
+            "_meta": {
+              "io.example/update": {
+                "k": "v"
+              }
+            },
+            "messageId": "m1"
+          }
+        }
+      }
+    }
+  ]
+}

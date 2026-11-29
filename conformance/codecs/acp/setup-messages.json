@@ -1,0 +1,140 @@
+{
+  "description": "initialize and session/new, both sides, come back unchanged; the agent info, modes and configuration read from them are not written twice.",
+  "spec": [
+    "codecs.md §2.2",
+    "codecs.md §2.3"
+  ],
+  "in": [
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": 1,
+          "clientCapabilities": {
+            "fs": {
+              "readTextFile": false,
+              "writeTextFile": false
+            },
+            "terminal": false
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "result": {
+          "protocolVersion": 1,
+          "agentCapabilities": {
+            "loadSession": true
+          },
+          "agentInfo": {
+            "name": "test-agent",
+            "version": "0.0.0"
+          }
+        }
+      }
+    },
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "session/new",
+        "params": {
+          "cwd": "/w",
+          "mcpServers": []
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "sessionId": "sess_1",
+          "modes": {
+            "currentModeId": "ask",
+            "availableModes": [
+              {
+                "id": "ask",
+                "name": "Ask"
+              },
+              {
+                "id": "code",
+                "name": "Code"
+              }
+            ]
+          },
+          "configOptions": [
+            {
+              "id": "model",
+              "name": "Model",
+              "category": "model",
+              "type": "select",
+              "currentValue": "m1",
+              "options": [
+                {
+                  "value": "m1",
+                  "name": "M1"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "sess_1",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "hi"
+            }
+          ],
+          "messageId": "u1"
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "agent_message_chunk",
+            "content": {
+              "type": "text",
+              "text": "hello"
+            },
+            "messageId": "a1"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "stopReason": "end_turn"
+        }
+      }
+    }
+  ]
+}

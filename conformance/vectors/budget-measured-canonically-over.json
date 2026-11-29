@@ -1,0 +1,62 @@
+{
+  "description": "One byte less than the canonical size of what is retained evicts the entity.",
+  "spec": [
+    "§3.1",
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:j1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "          ",
+              "citations": [
+                {
+                  "type": "url",
+                  "start": 1.0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "MemoryBudget": 254
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {}
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "resource_exhausted",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:j1"
+          }
+        ]
+      }
+    ]
+  }
+}

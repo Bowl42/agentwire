@@ -1,0 +1,87 @@
+{
+  "description": "An update rejected whole (an invalid id) makes the projection incomplete.",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "bad id",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "lost"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "schemaInvalidEntries": [
+      3
+    ],
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "data_lost"
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        }
+      ]
+    },
+    "losses": [
+      {
+        "kind": "invalid"
+      }
+    ]
+  }
+}

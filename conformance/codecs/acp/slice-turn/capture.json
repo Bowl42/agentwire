@@ -1,0 +1,157 @@
+{
+ "agent": "1.5.18",
+ "requests": [
+  {
+   "tools": 0,
+   "toolsWithParameters": 0,
+   "systemInstructionParts": 1,
+   "contents": [
+    {
+     "role": "user",
+     "parts": [
+      {
+       "kind": "text",
+       "equalsPrompt": true,
+       "containsPrompt": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tools": 15,
+   "toolsWithParameters": 15,
+   "systemInstructionParts": 1,
+   "contents": [
+    {
+     "role": "user",
+     "parts": [
+      {
+       "kind": "text",
+       "equalsPrompt": false,
+       "containsPrompt": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tools": 15,
+   "toolsWithParameters": 15,
+   "systemInstructionParts": 1,
+   "contents": [
+    {
+     "role": "user",
+     "parts": [
+      {
+       "kind": "text",
+       "equalsPrompt": false,
+       "containsPrompt": true
+      }
+     ]
+    },
+    {
+     "role": "model",
+     "parts": [
+      {
+       "kind": "text",
+       "thought": true
+      },
+      {
+       "kind": "text"
+      },
+      {
+       "kind": "functionCall",
+       "name": "update_steps"
+      },
+      {
+       "kind": "functionCall",
+       "name": "run_command"
+      }
+     ]
+    },
+    {
+     "role": "model",
+     "parts": [
+      {
+       "kind": "functionResponse",
+       "name": "update_steps"
+      },
+      {
+       "kind": "functionResponse",
+       "name": "run_command"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tools": 15,
+   "toolsWithParameters": 15,
+   "systemInstructionParts": 1,
+   "contents": [
+    {
+     "role": "user",
+     "parts": [
+      {
+       "kind": "text",
+       "equalsPrompt": false,
+       "containsPrompt": true
+      }
+     ]
+    },
+    {
+     "role": "model",
+     "parts": [
+      {
+       "kind": "text",
+       "thought": true
+      },
+      {
+       "kind": "text"
+      },
+      {
+       "kind": "functionCall",
+       "name": "update_steps"
+      },
+      {
+       "kind": "functionCall",
+       "name": "run_command"
+      }
+     ]
+    },
+    {
+     "role": "model",
+     "parts": [
+      {
+       "kind": "functionResponse",
+       "name": "update_steps"
+      },
+      {
+       "kind": "functionResponse",
+       "name": "run_command"
+      }
+     ]
+    },
+    {
+     "role": "model",
+     "parts": [
+      {
+       "kind": "functionCall",
+       "name": "ask_question"
+      }
+     ]
+    },
+    {
+     "role": "model",
+     "parts": [
+      {
+       "kind": "functionResponse",
+       "name": "ask_question"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

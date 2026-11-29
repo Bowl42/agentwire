@@ -1,0 +1,29 @@
+{
+  "description": "An entry repeated with 1.0 where it had 1 is the same canonical entry: a duplicate, not a conflict.",
+  "spec": [
+    "§3.1",
+    "§3.4"
+  ],
+  "logLines": [
+    "{\"agentwire\": 1, \"namespace\": \"test\", \"sessionId\": \"n:sess-1\", \"history\": \"exact\", \"requires\": []}",
+    "{\"seq\": \"1\", \"update\": {\"sessionUpdate\": \"session_info_update\", \"tools\": [{\"name\": \"t\", \"inputSchema\": {\"maxItems\": 1}}]}}",
+    "{\"update\": {\"tools\": [{\"inputSchema\": {\"maxItems\": 1.0}, \"name\": \"t\"}], \"sessionUpdate\": \"session_info_update\"}, \"seq\": \"1\"}"
+  ],
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "tools": [
+          {
+            "name": "t",
+            "inputSchema": {
+              "maxItems": 1
+            }
+          }
+        ]
+      },
+      "entities": {}
+    },
+    "losses": []
+  }
+}

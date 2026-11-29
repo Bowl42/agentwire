@@ -1,0 +1,100 @@
+{
+  "description": "The session's commands are a display list, cut to their first entries (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "1a297ee25f21e5de9a2fa11692373bcc24deb3865c5f9b2e850d2dc4d1d83514",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1",
+            "commands": [
+              {
+                "name": "c0",
+                "description": "d"
+              },
+              {
+                "name": "c1",
+                "description": "d"
+              },
+              {
+                "name": "c2",
+                "description": "d"
+              }
+            ]
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "commands": [
+          {
+            "name": "c0",
+            "description": "d"
+          },
+          {
+            "name": "c1",
+            "description": "d"
+          }
+        ],
+        "truncated": [
+          {
+            "field": "commands",
+            "originalCount": 3
+          }
+        ]
+      },
+      "entities": {}
+    },
+    "losses": []
+  }
+}

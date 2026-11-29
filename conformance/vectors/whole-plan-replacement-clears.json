@@ -1,0 +1,70 @@
+{
+  "description": "A whole plan replacement replaces every field: an earlier explanation and removal do not survive it.",
+  "spec": [
+    "§10"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "plan_update",
+        "planId": "n:p1",
+        "type": "items",
+        "entries": [],
+        "explanation": "E"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "plan_removed",
+        "planId": "n:p1"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "plan_update",
+        "planId": "n:p1",
+        "type": "items",
+        "entries": [
+          {
+            "content": "a",
+            "status": "pending"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "plan": {
+          "n:p1": {
+            "planId": "n:p1",
+            "type": "items",
+            "complete": true,
+            "entries": [
+              {
+                "content": "a",
+                "status": "pending"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

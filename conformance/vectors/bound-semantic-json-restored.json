@@ -1,0 +1,89 @@
+{
+  "description": "A tool input over the semantic bound is omitted (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "7a4adf8104f6fafd7d1349666fa9743dddd2ba1b78fe1e38d66aea635857994a",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "toolCall": {
+              "n:c1": {
+                "toolCallId": "n:c1",
+                "status": "pending",
+                "input": {
+                  "path": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                },
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "SemanticJSON": 20
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "pending",
+            "createdSeq": "1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "input",
+                "bytes": 51,
+                "sha256": "e8de7cdf647e3a9f5cc4cce913c08a6b16643731f886a25a060cf5b62cfd8f04"
+              }
+            ]
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "toolCall",
+            "id": "n:c1"
+          }
+        ]
+      }
+    ]
+  }
+}

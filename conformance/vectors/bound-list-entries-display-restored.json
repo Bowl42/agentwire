@@ -1,0 +1,110 @@
+{
+  "description": "Restored config options are a display list, cut to their first entries.",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "ea4d53e350c5547db363644c98aa1599411ea75985fbcbda30c5db277e2b4dcb",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1",
+            "configOptions": [
+              {
+                "id": "o0",
+                "name": "O0",
+                "type": "boolean",
+                "currentValue": true
+              },
+              {
+                "id": "o1",
+                "name": "O1",
+                "type": "boolean",
+                "currentValue": true
+              },
+              {
+                "id": "o2",
+                "name": "O2",
+                "type": "boolean",
+                "currentValue": true
+              }
+            ]
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "configOptions": [
+          {
+            "id": "o0",
+            "name": "O0",
+            "type": "boolean",
+            "currentValue": true
+          },
+          {
+            "id": "o1",
+            "name": "O1",
+            "type": "boolean",
+            "currentValue": true
+          }
+        ],
+        "truncated": [
+          {
+            "field": "configOptions",
+            "originalCount": 3
+          }
+        ]
+      },
+      "entities": {}
+    },
+    "losses": []
+  }
+}

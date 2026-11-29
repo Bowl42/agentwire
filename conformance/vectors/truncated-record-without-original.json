@@ -1,0 +1,61 @@
+{
+  "description": "A truncation record that does not state the original size stays unknown when more output is cut.",
+  "spec": [
+    "§20.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "terminal_update",
+        "terminalId": "n:x1",
+        "output": "abc",
+        "truncated": [
+          {
+            "field": "output"
+          }
+        ]
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "terminal_output_chunk",
+        "terminalId": "n:x1",
+        "data": "0123456789"
+      }
+    }
+  ],
+  "limits": {
+    "Output": 8
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "terminal": {
+          "n:x1": {
+            "terminalId": "n:x1",
+            "output": "23456789",
+            "truncated": [
+              {
+                "field": "output"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

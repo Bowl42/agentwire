@@ -1,0 +1,59 @@
+{
+  "description": "Command output over its bound keeps its tail (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "completed",
+        "detail": {
+          "type": "command",
+          "command": "make",
+          "output": "0123456789abcdef"
+        }
+      }
+    }
+  ],
+  "limits": {
+    "Output": 8
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "completed",
+            "detail": {
+              "type": "command",
+              "command": "make",
+              "output": "89abcdef"
+            },
+            "truncated": [
+              {
+                "field": "detail.output",
+                "originalBytes": 16
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

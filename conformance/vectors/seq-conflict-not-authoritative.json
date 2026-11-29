@@ -1,0 +1,77 @@
+{
+  "description": "A projection of state that is not authoritative says so.",
+  "spec": [
+    "§3.4",
+    "§16.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "x"
+      }
+    }
+  ],
+  "expect": {
+    "authoritative": false,
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "not_authoritative"
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        }
+      ]
+    },
+    "losses": [
+      {
+        "kind": "seq_conflict"
+      }
+    ]
+  }
+}

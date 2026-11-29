@@ -1,0 +1,27 @@
+{
+  "description": "An entry with two members of one name is not I-JSON: it is unreadable, not folded with one of the values.",
+  "spec": [
+    "§3.1",
+    "§20.7"
+  ],
+  "logLines": [
+    "{\"agentwire\": 1, \"namespace\": \"test\", \"sessionId\": \"n:sess-1\", \"history\": \"exact\", \"requires\": []}",
+    "{\"seq\": \"1\", \"update\": {\"sessionUpdate\": \"session_info_update\", \"title\": \"a\", \"title\": \"b\"}}"
+  ],
+  "expect": {
+    "schemaInvalidEntries": [
+      1
+    ],
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1"
+      },
+      "entities": {}
+    },
+    "losses": [
+      {
+        "kind": "unreadable"
+      }
+    ]
+  }
+}

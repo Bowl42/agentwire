@@ -1,0 +1,73 @@
+{
+  "description": "Inline media inside a tool result is held to the media bound (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "completed",
+        "result": {
+          "call_id": "c1",
+          "content": [
+            {
+              "type": "image",
+              "media": {
+                "mime_type": "image/png",
+                "data": "aGVsbG8gd29ybGQh"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limits": {
+    "InlineMedia": 8
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "completed",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "result",
+                "bytes": 105,
+                "sha256": "b25fcc722940c3c57aa68f078e6c0df233ab3a5b0038300a3364388fb6c477b4"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "toolCall",
+            "id": "n:c1"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "description": "Inline media inside a tool result is held to the media bound (restored checkpoint)",
+  "spec": [
+    "§20.7",
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cpR",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "43dea38cd2e3a83487b12ded16dc408bd9c52965f9c3ae4f73b9857c63888af6",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "pendingChildren": [],
+          "entities": {
+            "toolCall": {
+              "n:c1": {
+                "toolCallId": "n:c1",
+                "status": "completed",
+                "result": {
+                  "call_id": "c1",
+                  "content": [
+                    {
+                      "type": "image",
+                      "media": {
+                        "mime_type": "image/png",
+                        "data": "aGVsbG8gd29ybGQh"
+                      }
+                    }
+                  ]
+                },
+                "createdSeq": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "limits": {
+    "InlineMedia": 8
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "completed",
+            "createdSeq": "1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "result",
+                "bytes": 105,
+                "sha256": "b25fcc722940c3c57aa68f078e6c0df233ab3a5b0038300a3364388fb6c477b4"
+              }
+            ]
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "toolCall",
+            "id": "n:c1"
+          }
+        ]
+      }
+    ]
+  }
+}

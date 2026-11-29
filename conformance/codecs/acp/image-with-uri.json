@@ -1,0 +1,28 @@
+{
+  "description": "An image block keeps its data, MIME type and uri through the round trip.",
+  "spec": [
+    "neutral.md §6.1"
+  ],
+  "in": [
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "user_message_chunk",
+            "content": {
+              "type": "image",
+              "data": "iVBORw0KGgo=",
+              "mimeType": "image/png",
+              "uri": "file:///w/i.png"
+            },
+            "messageId": "m1"
+          }
+        }
+      }
+    }
+  ]
+}

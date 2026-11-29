@@ -1,0 +1,133 @@
+{
+  "description": "A step without output whose codec states that log order is model order takes its entities by createdSeq.",
+  "spec": [
+    "§5.5",
+    "§16.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "seqOrderIsModelOrder": true,
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "agent_thought",
+        "messageId": "n:r1",
+        "status": "final",
+        "stepId": "n:s1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "reasoning",
+              "reasoning": {
+                "text": "think"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "status": "final",
+        "stepId": "n:s1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hello"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "turnId": "n:t1"
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "reasoning",
+              "reasoning": {
+                "text": "think"
+              }
+            },
+            {
+              "type": "text",
+              "text": "Hello"
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

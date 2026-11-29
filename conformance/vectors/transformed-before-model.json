@@ -1,0 +1,262 @@
+{
+  "description": "Content transformed between the conversation and the model: the history holds what the model saw (masked user text, the model's own arguments and answer, the masked result); the record keeps what the user typed, what ran and what was shown.",
+  "spec": [
+    "§6",
+    "§7",
+    "§7.5",
+    "§16.1",
+    "§16.8"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "delivery": "prompt",
+        "deliveryState": "delivered",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Mail alice@example.com"
+            }
+          }
+        ],
+        "contextContent": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Mail user1@example.invalid"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "name": "send",
+        "kind": "other",
+        "status": "pending",
+        "stepId": "n:s1",
+        "input": {
+          "to": "user1@example.invalid"
+        },
+        "modelPart": {
+          "type": "tool_call",
+          "tool_call": {
+            "id": "c1",
+            "name": "send",
+            "arguments": null
+          }
+        }
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "toolCall",
+              "id": "n:c1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "completed",
+        "dispatchedInput": {
+          "to": "alice@example.com"
+        },
+        "result": {
+          "call_id": "c1",
+          "content": [
+            {
+              "type": "text",
+              "text": "sent to alice@example.com"
+            }
+          ]
+        },
+        "contextResult": {
+          "call_id": "c1",
+          "content": [
+            {
+              "type": "text",
+              "text": "sent to user1@example.invalid"
+            }
+          ]
+        },
+        "resultDelivery": "delivered"
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "status": "running",
+        "inputs": [
+          {
+            "ref": {
+              "kind": "toolCall",
+              "id": "n:c1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "8",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "status": "final",
+        "stepId": "n:s2",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Sent to alice@example.com"
+            }
+          }
+        ],
+        "contextContent": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Sent to user1@example.invalid"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "9",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "message",
+              "id": "n:a1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "10",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "completed",
+        "stopReason": "end_turn"
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Mail user1@example.invalid"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "tool_call",
+              "tool_call": {
+                "id": "c1",
+                "name": "send",
+                "arguments": {
+                  "to": "user1@example.invalid"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "parts": [
+            {
+              "type": "tool_result",
+              "tool_result": {
+                "call_id": "c1",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "sent to user1@example.invalid"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Sent to user1@example.invalid"
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

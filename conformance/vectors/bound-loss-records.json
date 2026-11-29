@@ -1,0 +1,58 @@
+{
+  "description": "Past the loss-record bound the last record summarizes the rest (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "d:x",
+        "status": "pending"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "d:x",
+        "status": "pending"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "d:x",
+        "status": "pending"
+      }
+    }
+  ],
+  "limits": {
+    "LossRecords": 2
+  },
+  "expect": {
+    "schemaInvalidEntries": [
+      1,
+      2,
+      3
+    ],
+    "losses": [
+      {
+        "kind": "invalid"
+      },
+      {
+        "kind": "summarized",
+        "count": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "description": "Integers beyond 2^53 and decimal amounts keep their exact values through the fold.",
+  "spec": [
+    "§13",
+    "§22"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 9007199254740993,
+          "output_tokens": 18446744073709551,
+          "cost": {
+            "amount": "0.000000000000000001",
+            "currency": "USD"
+          }
+        },
+        "turnId": "n:t1"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "step": {
+          "n:s1": {
+            "stepId": "n:s1",
+            "turnId": "n:t1",
+            "status": "completed",
+            "usage": {
+              "input_tokens": 9007199254740993,
+              "output_tokens": 18446744073709551,
+              "cost": {
+                "amount": "0.000000000000000001",
+                "currency": "USD"
+              }
+            },
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

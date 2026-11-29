@@ -1,0 +1,58 @@
+{
+  "description": "An identical repeated entry is ignored; the same seq with other content is a conflict and the first is kept.",
+  "spec": [
+    "§3.4"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "First"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "Second"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "Second"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "Other"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "title": "Second"
+      },
+      "entities": {}
+    },
+    "authoritative": false,
+    "losses": [
+      {
+        "kind": "seq_conflict"
+      }
+    ]
+  }
+}

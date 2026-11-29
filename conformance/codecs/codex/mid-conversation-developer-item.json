@@ -1,0 +1,140 @@
+{
+  "description": "A developer item after the conversation began is not the system prompt in any batch, wherever the file is split: the log equals the whole read.",
+  "spec": [
+    "codecs.md §4.5",
+    "codecs.md §4.7"
+  ],
+  "rollout": [
+    {
+      "timestamp": "2026-11-27T10:00:00.000Z",
+      "type": "session_meta",
+      "payload": {
+        "id": "th_1",
+        "timestamp": "2026-11-27T10:00:00.000Z",
+        "cwd": "/w",
+        "originator": "test",
+        "cli_version": "0.0.0",
+        "source": "cli"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:01.000Z",
+      "type": "event_msg",
+      "payload": {
+        "type": "task_started",
+        "turn_id": "tu_1"
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:04.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "hi"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:05.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "hello"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:06.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "developer",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "now terse"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:07.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "again"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:08.000Z",
+      "type": "response_item",
+      "payload": {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "timestamp": "2026-11-27T10:00:09.000Z",
+      "type": "event_msg",
+      "payload": {
+        "type": "task_complete",
+        "turn_id": "tu_1"
+      }
+    }
+  ],
+  "splits": [
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      3
+    ],
+    [
+      4
+    ],
+    [
+      5
+    ],
+    [
+      6
+    ],
+    [
+      7
+    ]
+  ],
+  "idleFlushes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "expect": "same-log"
+}

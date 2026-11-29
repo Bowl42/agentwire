@@ -1,0 +1,82 @@
+{
+  "description": "A loss recorded in the log makes the projection incomplete.",
+  "spec": [
+    "§16.1",
+    "§16.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "loss",
+        "kind": "dropped",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "data_lost",
+          "ref": {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        }
+      ]
+    },
+    "losses": []
+  }
+}

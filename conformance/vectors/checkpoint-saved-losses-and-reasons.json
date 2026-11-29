@@ -1,0 +1,99 @@
+{
+  "description": "Losses and reasons saved in a checkpoint, with their refs, are the restored reader's own.",
+  "spec": [
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": [],
+      "truncatedBefore": "11"
+    },
+    {
+      "seq": "11",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cp9",
+        "asOfSeq": "10",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "b6a38c0ca05e50ce0a8eb85e3c106de8e07c5c7d65d2441b658c500857098932",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [
+            {
+              "code": "unknown_update",
+              "ref": {
+                "kind": "message",
+                "id": "n:u1"
+              }
+            }
+          ],
+          "losses": [
+            {
+              "kind": "conflict",
+              "refs": [
+                {
+                  "kind": "toolCall",
+                  "id": "n:c0"
+                }
+              ]
+            }
+          ],
+          "tombstones": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "unknown_update",
+          "ref": {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        }
+      ]
+    },
+    "losses": [
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "toolCall",
+            "id": "n:c0"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "description": "A tool call and its updates become one ToolCall: rawInput is its input, rawOutput, content blocks, diffs and locations map, fields ACP does not define stay in extra, and each update comes back as it came.",
+  "spec": [
+    "codecs.md §2.2"
+  ],
+  "in": [
+    {
+      "from": "client",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "session/prompt",
+        "params": {
+          "sessionId": "sess_1",
+          "prompt": [
+            {
+              "type": "text",
+              "text": "read a"
+            }
+          ],
+          "messageId": "u1"
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "tool_call",
+            "toolCallId": "call_1",
+            "title": "Read a",
+            "kind": "read",
+            "status": "pending",
+            "locations": [
+              {
+                "path": "/w/a.txt",
+                "line": 3
+              }
+            ],
+            "rawInput": {
+              "path": "/w/a.txt"
+            },
+            "name": "read_file"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "tool_call_update",
+            "toolCallId": "call_1",
+            "status": "in_progress"
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "session/update",
+        "params": {
+          "sessionId": "sess_1",
+          "update": {
+            "sessionUpdate": "tool_call_update",
+            "toolCallId": "call_1",
+            "status": "completed",
+            "content": [
+              {
+                "type": "content",
+                "content": {
+                  "type": "text",
+                  "text": "file text"
+                }
+              },
+              {
+                "type": "diff",
+                "path": "/w/a.txt",
+                "oldText": "a",
+                "newText": "b"
+              }
+            ],
+            "rawOutput": {
+              "bytes": 9
+            }
+          }
+        }
+      }
+    },
+    {
+      "from": "agent",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "stopReason": "end_turn"
+        }
+      }
+    }
+  ],
+  "expectLog": {
+    "entities": {
+      "toolCall": {
+        "idPrefix": "n:"
+      }
+    }
+  }
+}

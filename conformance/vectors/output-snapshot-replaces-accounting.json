@@ -1,0 +1,67 @@
+{
+  "description": "An authoritative output snapshot over the bound is counted on its own, not added to earlier appends.",
+  "spec": [
+    "§3.3",
+    "§20.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "terminal_update",
+        "terminalId": "n:x1",
+        "command": "make"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "terminal_output_chunk",
+        "terminalId": "n:x1",
+        "data": "0123456789abcdef"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "terminal_update",
+        "terminalId": "n:x1",
+        "output": "ABCDEFGHIJKL"
+      }
+    }
+  ],
+  "limits": {
+    "Output": 8
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "terminal": {
+          "n:x1": {
+            "terminalId": "n:x1",
+            "command": "make",
+            "output": "EFGHIJKL",
+            "truncated": [
+              {
+                "field": "output",
+                "originalBytes": 12
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

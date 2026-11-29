@@ -1,0 +1,68 @@
+{
+  "description": "A tool call's locations are a display list, cut to their first entries (ordinary update)",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "pending",
+        "locations": [
+          {
+            "path": "/w/0"
+          },
+          {
+            "path": "/w/1"
+          },
+          {
+            "path": "/w/2"
+          }
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "ListEntries": 2
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "pending",
+            "locations": [
+              {
+                "path": "/w/0"
+              },
+              {
+                "path": "/w/1"
+              }
+            ],
+            "truncated": [
+              {
+                "field": "locations",
+                "originalCount": 3
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

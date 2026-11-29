@@ -1,0 +1,95 @@
+{
+ "codex": "0.172.0",
+ "requests": [
+  {
+   "instructionsField": false,
+   "tools": {
+    "count": 9,
+    "withParameters": 7
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ],
+   "input": [
+    {
+     "type": "message",
+     "role": "developer",
+     "instructions": {
+      "consistentWithBaseInstructions": true
+     }
+    },
+    {
+     "type": "message",
+     "role": "developer",
+     "rolloutLine": 2
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "rolloutLine": 3
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "rolloutLine": 7
+    }
+   ]
+  },
+  {
+   "instructionsField": false,
+   "tools": {
+    "count": 9,
+    "withParameters": 7
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ],
+   "input": [
+    {
+     "type": "message",
+     "role": "developer",
+     "instructions": {
+      "consistentWithBaseInstructions": true
+     }
+    },
+    {
+     "type": "message",
+     "role": "developer",
+     "rolloutLine": 2
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "rolloutLine": 3
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "rolloutLine": 7
+    },
+    {
+     "type": "reasoning",
+     "rolloutLine": 10
+    },
+    {
+     "type": "message",
+     "role": "assistant",
+     "rolloutLine": 12
+    },
+    {
+     "type": "function_call",
+     "rolloutLine": 13
+    },
+    {
+     "type": "function_call_output",
+     "rolloutLine": 16
+    },
+    {
+     "type": "message",
+     "role": "user",
+     "rolloutLine": 18
+    }
+   ]
+  }
+ ]
+}

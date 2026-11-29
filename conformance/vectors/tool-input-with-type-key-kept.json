@@ -1,0 +1,51 @@
+{
+  "description": "Tool arguments with a type and a long text are arbitrary JSON, not a Part: the text bound does not apply.",
+  "spec": [
+    "§20.7"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "pending",
+        "input": {
+          "type": "note",
+          "text": "yyyyyyyyyyyyyyyyyyyy"
+        }
+      }
+    }
+  ],
+  "limits": {
+    "TextPart": 10
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "pending",
+            "input": {
+              "type": "note",
+              "text": "yyyyyyyyyyyyyyyyyyyy"
+            },
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

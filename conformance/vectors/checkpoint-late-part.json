@@ -1,0 +1,162 @@
+{
+  "description": "A part of a checkpoint that was already checked arrives later: it starts a new assembly, which is not usable.",
+  "spec": [
+    "§20.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "x"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cp3",
+        "asOfSeq": "2",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "47b4c8cbf62e7277a52c40dc7b1e59ac51051cfec4846ba23bd5657227e779b3",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "1"
+              },
+              "n:a1": {
+                "messageId": "n:a1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "x"
+                    }
+                  }
+                ],
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "checkpoint",
+        "checkpointId": "n:cp3",
+        "asOfSeq": "2",
+        "part": 1,
+        "parts": 1,
+        "stateDigest": "47b4c8cbf62e7277a52c40dc7b1e59ac51051cfec4846ba23bd5657227e779b3",
+        "state": {
+          "session": {
+            "sessionId": "n:sess-1"
+          },
+          "requires": [],
+          "authoritative": true,
+          "reasons": [],
+          "losses": [],
+          "tombstones": [],
+          "entities": {
+            "message": {
+              "n:u1": {
+                "messageId": "n:u1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "Hi"
+                    }
+                  }
+                ],
+                "delivery": "prompt",
+                "deliveryState": "delivered",
+                "createdSeq": "1"
+              },
+              "n:a1": {
+                "messageId": "n:a1",
+                "content": [
+                  {
+                    "kind": "part",
+                    "part": {
+                      "type": "text",
+                      "text": "x"
+                    }
+                  }
+                ],
+                "createdSeq": "2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "losses": [
+      {
+        "kind": "unreadable"
+      }
+    ]
+  }
+}

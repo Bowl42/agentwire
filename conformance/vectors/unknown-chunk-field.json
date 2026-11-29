@@ -1,0 +1,45 @@
+{
+  "description": "An unknown field on a chunk update is kept in the log and makes the projection incomplete.",
+  "spec": [
+    "§16.4"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "x"
+          }
+        },
+        "futureChunkField": true
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "unknown_update",
+          "ref": {
+            "kind": "message",
+            "id": "n:a1"
+          }
+        }
+      ]
+    },
+    "losses": []
+  }
+}

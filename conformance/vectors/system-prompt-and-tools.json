@@ -1,0 +1,96 @@
+{
+  "description": "The session's system prompt and tools are projected.",
+  "spec": [
+    "§16.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "systemPrompt": {
+          "mode": "append",
+          "content": [
+            {
+              "kind": "part",
+              "part": {
+                "type": "text",
+                "text": "Be brief."
+              }
+            }
+          ]
+        },
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file"
+          }
+        ]
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "system": [
+        {
+          "type": "text",
+          "text": "Be brief."
+        }
+      ],
+      "tools": [
+        {
+          "name": "read",
+          "description": "Read a file"
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

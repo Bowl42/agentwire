@@ -1,0 +1,106 @@
+{
+  "description": "A step listing a withdrawn message does not make it eligible: it is excluded and the listing is a conflict.",
+  "spec": [
+    "§16.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u2",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "never mind"
+            }
+          }
+        ],
+        "delivery": "steer",
+        "deliveryState": "withdrawn"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "completed",
+        "inputs": [
+          {
+            "ref": {
+              "kind": "message",
+              "id": "n:u2"
+            }
+          }
+        ],
+        "output": [],
+        "turnId": "n:t1"
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": [
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "step",
+            "id": "n:s1"
+          }
+        ]
+      }
+    ]
+  }
+}

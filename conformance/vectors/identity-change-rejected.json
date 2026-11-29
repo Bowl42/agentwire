@@ -1,0 +1,85 @@
+{
+  "description": "An optional identity link may be assigned once; a different value is a conflict, and a correction cannot move it.",
+  "spec": [
+    "§3.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "pending"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "turnId": "n:t2"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "turnId": "n:t3",
+        "correction": true
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "step": {
+          "n:s1": {
+            "stepId": "n:s1",
+            "status": "pending",
+            "turnId": "n:t1",
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "step",
+            "id": "n:s1"
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "step",
+            "id": "n:s1"
+          }
+        ]
+      }
+    ]
+  }
+}

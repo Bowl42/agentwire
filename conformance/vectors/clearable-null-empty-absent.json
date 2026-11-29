@@ -1,0 +1,108 @@
+{
+  "description": "On a clearable field null clears (absent from state) and [] is a value; absent leaves the field unchanged.",
+  "spec": [
+    "§3.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "A",
+        "cwd": "/w"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": null
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "x"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": []
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "locations": [
+          {
+            "path": "/w/a"
+          }
+        ],
+        "status": "pending"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "locations": null
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "n:c1",
+        "status": "in_progress"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "cwd": "/w"
+      },
+      "entities": {
+        "message": {
+          "n:u1": {
+            "messageId": "n:u1",
+            "content": [],
+            "createdSeq": "3"
+          }
+        },
+        "toolCall": {
+          "n:c1": {
+            "toolCallId": "n:c1",
+            "status": "in_progress",
+            "createdSeq": "5"
+          }
+        }
+      }
+    },
+    "losses": []
+  }
+}

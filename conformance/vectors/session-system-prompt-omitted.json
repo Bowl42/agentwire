@@ -1,0 +1,114 @@
+{
+  "description": "A system prompt over its bound is omitted and the session is incomplete: the projection says so.",
+  "spec": [
+    "§20.2",
+    "§16.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "systemPrompt": {
+          "mode": "append",
+          "content": [
+            {
+              "kind": "part",
+              "part": {
+                "type": "text",
+                "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    }
+  ],
+  "limits": {
+    "SemanticJSON": 50
+  },
+  "expect": {
+    "state": {
+      "session": {
+        "sessionId": "n:sess-1",
+        "incomplete": true,
+        "omitted": [
+          {
+            "field": "systemPrompt",
+            "bytes": 278,
+            "sha256": "004489bd699b7adde7025d45dc388cb768ea37ef0d962f6cbad9716b33b52f8a"
+          }
+        ]
+      },
+      "entities": {}
+    },
+    "projection": {
+      "complete": false,
+      "reasons": [
+        {
+          "code": "incomplete_entity",
+          "ref": {
+            "kind": "session",
+            "id": "n:sess-1"
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Hi"
+            }
+          ]
+        }
+      ]
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "session",
+            "id": "n:sess-1"
+          }
+        ]
+      }
+    ]
+  }
+}

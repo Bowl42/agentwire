@@ -1,0 +1,98 @@
+{
+  "description": "A chunk after the message closed is dropped and reported; a later authoritative snapshot still applies.",
+  "spec": [
+    "§3.3"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "status": "final",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Done."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:a1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": " More"
+          }
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Done!"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:a1": {
+            "messageId": "n:a1",
+            "status": "final",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "Done!"
+                }
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "late_chunk",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:a1"
+          }
+        ]
+      }
+    ]
+  }
+}
