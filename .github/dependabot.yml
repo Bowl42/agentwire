@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Dependencies change monthly, grouped per module. modelwire is pinned
+  # on purpose: schema/modelwire-neutral.schema.json is generated from the
+  # pinned version, so it moves with a reviewed regeneration.
+  - package-ecosystem: gomod
+    directories: [/, /tools/mwschema, /tools/wirebench]
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: github.com/Bowl42/*
+    groups:
+      go:
+        patterns: ["*"]
