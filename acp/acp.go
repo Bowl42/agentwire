@@ -841,6 +841,24 @@ func (d *decoder) answer(r *agentReq, m obj) error {
 	}
 	res := o(m["result"])
 	a := obj{"revision": 1, "acknowledged": false}
+	if meta := o(res["_meta"]); meta["agentwire"] != nil {
+		// What our encoder carried for the answer comes back to it; the rest of _meta stays a leftover.
+		for _, k := range answerOnly {
+			if v, ok := o(meta["agentwire"])[k]; ok {
+				a[k] = v
+			}
+		}
+		rest := obj{}
+		for k, v := range meta {
+			if k != "agentwire" {
+				rest[k] = v
+			}
+		}
+		res = copyWithout(res, "_meta")
+		if len(rest) > 0 {
+			res["_meta"] = rest
+		}
+	}
 	switch r.kind {
 	case "permission":
 		out := o(res["outcome"])
@@ -1436,9 +1454,31 @@ func (e *encoder) request(u obj) error {
 				res[k] = v
 			}
 		}
+		if mine := answerMeta(a); len(mine) > 0 {
+			meta := obj{}
+			for k, v := range o(res["_meta"]) {
+				meta[k] = v
+			}
+			meta["agentwire"] = mine
+			res["_meta"] = meta
+		}
 		e.emit("client", obj{"jsonrpc": "2.0", "id": r["id"], "result": res})
 	}
 	return nil
+}
+
+// answerOnly are an answer's fields ACP has no place for, carried in the result's _meta.agentwire
+// (codecs.md §2).
+var answerOnly = []string{"message", "updatedInput", "rules", "interrupt", "notes"}
+
+func answerMeta(a obj) obj {
+	out := obj{}
+	for _, k := range answerOnly {
+		if v, ok := a[k]; ok {
+			out[k] = v
+		}
+	}
+	return out
 }
 
 func encodeChunk(kind string, u obj, nat map[string]obj, params obj) (obj, error) {
@@ -1477,4 +1517,14 @@ func encodeChunk(kind string, u obj, nat map[string]obj, params obj) (obj, error
 		update[k] = v
 	}
 	return update, nil
+}
+
+func copyWithout(m obj, drop string) obj {
+	out := obj{}
+	for k, v := range m {
+		if k != drop {
+			out[k] = v
+		}
+	}
+	return out
 }

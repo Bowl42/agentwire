@@ -227,7 +227,8 @@ Extensibility) and is reported `approximated`.
 | `usage_update` without both `used` and `size` | not sent |
 | `cost` | JSON number |
 | `retracted` | not expressible in v1; `_meta`, reported |
-| Request revisions, `rules`, `message`, `updatedInput`, an answer's `notes`, `answeredBy` | `_meta`; a new revision of a pending request is sent as a new `session/request_permission` after the earlier one is withdrawn by cancelling it |
+| An answer's `message`, `updatedInput`, `rules`, `interrupt` and `notes` | the client's result `_meta.agentwire`, which the decoder reads back into the answer |
+| Request revisions, `answeredBy` | `_meta`; a new revision of a pending request is sent as a new `session/request_permission` after the earlier one is withdrawn by cancelling it |
 | `questions` | form `requestedSchema`, list in `_meta`; `secret` questions not sent |
 | agent-owned Terminal | `command.output` as text content; `terminal_update` in `_meta` |
 | content entries | `part` with `meta` → the ACP block with `uri` / `annotations` from `meta`; `resource_link` → a `resource_link` block (its `expansion` is not sent) |
