@@ -240,7 +240,7 @@ kind("plan", "planId", [
     ("explanation", S, "patch"), ("toolCallId", ref("Id"), "link"), ("complete", B, "patch")])
 kind("compaction", "compactionId", [
     ("compactionId", ref("Id"), "id"), ("status", enum("in_progress", "completed", "failed", "cancelled"), "patch"),
-    ("summary", arr(ref("Content")), "clear"), ("error", S, "clear"), ("trigger", enum("manual", "auto"), "once"),
+    ("summary", arr(ref("Content")), "clear"), ("contextSummary", arr(ref("Content")), "clear"), ("error", S, "clear"), ("trigger", enum("manual", "auto"), "once"),
     ("instructions", S, "once"), ("tokensBefore", U, "once"), ("tokensAfter", U, "once"), ("durationMs", U, "once"),
     ("replaces", obj({"through": ref("HistoryRef")}, ["through"]), "once"), ("retained", arr(ref("HistoryRef")), "once"),
     ("summaryRole", enum("user", "system", "assistant"), "once"), ("replacement", arr(mw("Message")), "once")])

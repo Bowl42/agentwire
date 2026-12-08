@@ -347,6 +347,7 @@ message Object {
   Value destination = 335 [json_name = "destination"];
   Value effect = 336 [json_name = "effect"];
   Value x_expiresAt = 337 [json_name = "expiresAt"];
+  Value contextSummary = 338 [json_name = "contextSummary"];
 }
 
 // A member of an object whose name has no field number.

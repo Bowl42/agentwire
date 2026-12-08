@@ -554,6 +554,20 @@
           ],
           "x-agentwire-class": "clearable"
         },
+        "contextSummary": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Content"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-agentwire-class": "clearable"
+        },
         "error": {
           "anyOf": [
             {
@@ -694,6 +708,12 @@
           ]
         },
         "summary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          }
+        },
+        "contextSummary": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/Content"

@@ -1402,6 +1402,7 @@ failed | cancelled`, `summary?`, `error?`), `v1:CompactionSummaryChunk`.
 | `compactionId` | identity | string | |
 | `status` | patchable | open enum | ACP |
 | `summary` | clearable, chunked | [Content]? | ACP. Encrypted-only summaries (`mw.Reasoning.Encrypted`) are kept and not shown |
+| `contextSummary` | clearable | [Content]? | extension: what the model sees in place of `summary`, where the host transformed it (§16.8); `summary` is then what the user is shown. The history uses it in place of `summary` |
 | `error` | clearable | string? | ACP |
 | `trigger` | set-once | `manual \| auto`, open? | extension |
 | `instructions` | set-once | string? | extension (`/compact <text>`) |
@@ -1740,6 +1741,7 @@ what the model saw or emitted. The record keeps the other side beside it:
 | An agent message or thought | `contextContent`: what the model emitted, and sees in its context | `content`: what the user was shown |
 | A tool call's arguments | `input`: what the model emitted | `dispatchedInput`: what ran (§7) |
 | A tool result | `contextResult` | `result`: what the tool returned |
+| A compaction's summary | `contextSummary` | `summary`: what the user is shown |
 
 The history then reproduces exactly what the model saw, and a reader that
 wants the conversation as the user knew it reads the other side. How the
@@ -1839,7 +1841,7 @@ string of their head. Each cut is recorded on the entity:
 Semantic fields are everything the history projection or an action depends
 on:
 
-- message, summary and session-message `content`, `meta` and references (`link`, `expansion`) included, and a message's `contextContent`;
+- message, summary and session-message `content`, `meta` and references (`link`, `expansion`) included, a message's `contextContent` and a compaction's `contextSummary`;
 - the fields that decide a message's place and eligibility: `delivery`, `deliveryState`, `stepId`, `status`;
 - tool `input`, `dispatchedInput`, `modelPart`, `modelResultPart`, `result`, `contextResult`, `contextOmitted`, `resultDelivery`, `stepId`, `status`;
 - a step's `turnId`, `status`, `inputs`, `output`, `seqOrderIsModelOrder`; a turn's `promptMessageId`;
@@ -2072,7 +2074,7 @@ The bounds and what a reducer does with each:
 | `JSONDepth`, `ObjectKeys` | the header and each entry, before decoding |
 | `TextPart` | each text Part's text and each reasoning Part's text |
 | `InlineMedia` | each Part's inline media, decoded |
-| `AccumulatedContent` | each content list (`content`, `contextContent`, `summary`), as its canonical size |
+| `AccumulatedContent` | each content list (`content`, `contextContent`, `summary`, `contextSummary`), as its canonical size |
 | `SemanticJSON` | other semantic values (`input`, `dispatchedInput`, `result`, `modelPart`, `modelResultPart`, `replacement`, `systemPrompt`, `tools`, a request's fields, answers), as their canonical size |
 | `ListEntries` | every list: semantic lists are omitted over it; display lists (config options, commands, locations, matches, changes) are cut to their first entries |
 | `ToolContentItems` | a tool call's display `content`, cut to its first items |

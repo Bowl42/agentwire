@@ -638,6 +638,9 @@ func (p *projector) compactions() {
 			role := str(c["summaryRole"])
 			retained, hasRet := c["retained"]
 			summary, hasSum := c["summary"]
+			if cs, ok := c["contextSummary"]; ok {
+				summary, hasSum = cs, true // what the model sees in place of the summary (§12)
+			}
 			if !hasSum || role == "" || !hasRet {
 				bad()
 				continue

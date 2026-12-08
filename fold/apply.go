@@ -791,7 +791,7 @@ var semantic = map[string]map[string]bool{
 	"TurnPatch":           {"promptMessageId": true},
 	"SessionMessagePatch": {"content": true, "senderSessionId": true, "recipientSessionId": true},
 	"SessionPatch":        {"systemPrompt": true, "tools": true},
-	"CompactionPatch":     {"status": true, "summary": true, "summaryRole": true, "replaces": true, "retained": true, "replacement": true},
+	"CompactionPatch":     {"status": true, "summary": true, "contextSummary": true, "summaryRole": true, "replaces": true, "retained": true, "replacement": true},
 	"PlanPatch":           {"entries": true},
 	"RequestPatch":        {"permission": true, "question": true, "answer": true, "presentedInput": true, "inputDigest": true},
 }
@@ -833,7 +833,7 @@ func (f *Folder) listsOver(v any) bool {
 // JSON in the field (tool arguments, inputs, schemas) is not read as Parts.
 func (f *Folder) shapedOver(field string, v any) bool {
 	switch field {
-	case "content", "contextContent", "summary":
+	case "content", "contextContent", "summary", "contextSummary":
 		return f.entriesOver(list(v))
 	case "systemPrompt":
 		sp, _ := v.(obj)
@@ -989,7 +989,7 @@ func (f *Folder) overBound(kind string, e obj, field string, v any, r Ref) bool 
 	// semantic fields
 	over := false
 	switch field {
-	case "content", "contextContent", "summary":
+	case "content", "contextContent", "summary", "contextSummary":
 		over = f.contentOver(list(v))
 	case "entries", "inputs", "output", "retained", "input", "dispatchedInput", "presentedInput", "result", "contextResult", "modelPart", "modelResultPart",
 		"replacement", "systemPrompt", "tools", "permission", "question", "answer":
