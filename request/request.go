@@ -5,12 +5,11 @@
 package request
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"sort"
-	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/Bowl42/agentwire/schema"
 )
@@ -47,6 +46,9 @@ func CheckAnswer(req, answer obj) error {
 		}
 		return err
 	}
+	if _, ok := answer["acknowledged"]; ok {
+		return fail("/acknowledged", "is the reader's to set, from the agent's acknowledgement, not the answer's")
+	}
 	if s, _ := req["status"].(string); s != "pending" {
 		return fail("", "the request is %s, not pending", or(s, "of no status"))
 	}
@@ -77,10 +79,10 @@ func or(s, otherwise string) string {
 	return s
 }
 
+// sameNumber reports whether two JSON numbers are equal by value (1.0 is 1).
 func sameNumber(a, b any) bool {
-	x, ok1 := a.(json.Number)
-	y, ok2 := b.(json.Number)
-	return ok1 && ok2 && x == y
+	c, ok := schema.CompareNumbers(a, b)
+	return ok && c == 0
 }
 
 // absent reports the first of names present in answer, which the request's type does not take.
@@ -109,32 +111,46 @@ func permission(req, answer obj) error {
 		return fail("/outcome", "is required in a permission's answer")
 	}
 	id, hasID := answer["optionId"].(string)
-	switch outcome {
-	case "cancelled":
-		if hasID {
-			return fail("/optionId", "goes with outcome selected, not cancelled")
+	if outcome == "cancelled" {
+		if n, ok := absent(answer, "optionId", "updatedInput", "rules", "message", "interrupt"); ok {
+			return fail("/"+n, "goes with outcome selected, not cancelled")
 		}
-	case "selected":
-		if !hasID {
-			return fail("/optionId", "is required with outcome selected")
+		return nil
+	}
+	if !hasID {
+		return fail("/optionId", "is required with outcome selected")
+	}
+	kind, offered := kinds[id]
+	if !offered {
+		return fail("/optionId", "%q is not an option of this revision", id)
+	}
+	allow := strings.HasPrefix(kind, "allow")
+	if req["incomplete"] == true && allow {
+		return fail("/optionId", "an incomplete request takes only a reject option or cancel")
+	}
+	if _, edits := answer["updatedInput"]; edits && !allow {
+		return fail("/updatedInput", "goes only with an allow option")
+	}
+	for _, n := range []string{"message", "interrupt"} {
+		if _, ok := answer[n]; ok && !strings.HasPrefix(kind, "reject") {
+			return fail("/"+n, "goes only with a reject option")
 		}
-		kind, offered := kinds[id]
-		if !offered {
-			return fail("/optionId", "%q is not an option of this revision", id)
+	}
+	if rules, ok := answer["rules"].([]any); ok {
+		if !strings.HasSuffix(kind, "_always") {
+			return fail("/rules", "rules are remembered only by an *_always option, and %q is %s", id, or(kind, "of no kind"))
 		}
-		allow := strings.HasPrefix(kind, "allow")
-		if req["incomplete"] == true && allow {
-			return fail("/optionId", "an incomplete request takes only a reject option or cancel")
-		}
-		if _, edits := answer["updatedInput"]; edits && !allow {
-			return fail("/updatedInput", "goes only with an allow option")
+		for i, x := range rules {
+			if m, _ := x.(obj); str(m["optionId"]) != id {
+				return fail(fmt.Sprintf("/rules/%d/optionId", i), "a rule belongs to the option chosen, %q, the *_always option that remembers it", id)
+			}
 		}
 	}
 	return nil
 }
 
 func question(req, answer obj) error {
-	if n, ok := absent(answer, "outcome", "optionId", "updatedInput", "rules", "interrupt"); ok {
+	if n, ok := absent(answer, "outcome", "optionId", "updatedInput", "rules", "interrupt", "message"); ok {
 		return fail("/"+n, "is a permission's answer field, not a question's")
 	}
 	action, ok := answer["action"].(string)
@@ -156,7 +172,7 @@ func question(req, answer obj) error {
 		return fail("/action", "an incomplete request takes only decline or cancel")
 	}
 	q, _ := req["question"].(obj)
-	if qs, ok := q["questions"].([]any); ok {
+	if qs, ok := q["questions"].([]any); ok && len(qs) > 0 {
 		return questions(qs, content, notes)
 	}
 	if hasNotes {
@@ -176,7 +192,11 @@ func questions(qs []any, content, notes obj) error {
 	byID := map[string]obj{}
 	for _, x := range qs {
 		if m, ok := x.(obj); ok {
-			byID[str(m["id"])] = m
+			id := str(m["id"])
+			if _, twice := byID[id]; twice {
+				return fail("", "the request has two questions of id %q, so no answer can name one", id)
+			}
+			byID[id] = m
 		}
 	}
 	for _, id := range keys(content) {
@@ -265,15 +285,26 @@ func property(at string, p obj, v any) error {
 		if !ok {
 			return fail(at, "the property takes a string")
 		}
+		if err := bounded(at, p, "minLength", "maxLength", utf8.RuneCountInString(s), "characters"); err != nil {
+			return err
+		}
 		return enumerated(at, p, s)
-	case "number":
-		if _, ok := v.(json.Number); !ok {
+	case "number", "integer":
+		if !schema.IsNumber(v) {
 			return fail(at, "the property takes a number")
 		}
-	case "integer":
-		n, ok := v.(json.Number)
-		if !ok || !isInteger(string(n)) {
+		if str(p["type"]) == "integer" && !schema.IsInteger(v) {
 			return fail(at, "the property takes an integer")
+		}
+		if m, ok := p["minimum"]; ok {
+			if c, ok := schema.CompareNumbers(v, m); ok && c < 0 {
+				return fail(at, "is below the minimum, %v: want at least that", m)
+			}
+		}
+		if m, ok := p["maximum"]; ok {
+			if c, ok := schema.CompareNumbers(v, m); ok && c > 0 {
+				return fail(at, "is above the maximum, %v: want at most that", m)
+			}
 		}
 	case "boolean":
 		if _, ok := v.(bool); !ok {
@@ -284,12 +315,36 @@ func property(at string, p obj, v any) error {
 		if !ok {
 			return fail(at, "the property takes a list of strings")
 		}
+		if err := bounded(at, p, "minItems", "maxItems", len(items), "items"); err != nil {
+			return err
+		}
 		item, _ := p["items"].(obj)
+		seen := map[string]bool{}
 		for i, x := range items {
 			s, _ := x.(string)
-			if err := enumerated(fmt.Sprintf("%s/%d", at, i), item, s); err != nil {
+			ia := fmt.Sprintf("%s/%d", at, i)
+			if seen[s] {
+				return fail(ia, "%q is chosen twice", s) // a multi-select is a set of choices
+			}
+			seen[s] = true
+			if err := enumerated(ia, item, s); err != nil {
 				return err
 			}
+		}
+	}
+	return nil
+}
+
+// bounded checks a count against a property's minimum and maximum keywords for it.
+func bounded(at string, p obj, minKey, maxKey string, n int, what string) error {
+	if m, ok := p[minKey]; ok {
+		if c, ok := schema.CompareNumbers(n, m); ok && c < 0 {
+			return fail(at, "has %d %s, want at least %v", n, what, m)
+		}
+	}
+	if m, ok := p[maxKey]; ok {
+		if c, ok := schema.CompareNumbers(n, m); ok && c > 0 {
+			return fail(at, "has %d %s, want at most %v", n, what, m)
 		}
 	}
 	return nil
@@ -320,27 +375,6 @@ func enumerated(at string, p obj, s string) error {
 		}
 	}
 	return fail(at, "%q is not one of %s", s, strings.Join(values, ", "))
-}
-
-// isInteger reports whether a JSON number's text has no fraction: its last non-zero digit is at the
-// units place or above (1.0, 1e2 and 120e-1 are integers; 1.5 and 1e-1 are not).
-func isInteger(s string) bool {
-	s = strings.TrimPrefix(s, "-")
-	mant, exp, _ := strings.Cut(strings.ToLower(s), "e")
-	whole, frac, _ := strings.Cut(mant, ".")
-	digits := strings.TrimRight(whole+frac, "0")
-	if strings.Trim(digits, "0") == "" {
-		return true // zero
-	}
-	e, err := strconv.Atoi(exp)
-	if exp == "" {
-		e, err = 0, nil
-	}
-	if err != nil {
-		return false
-	}
-	trailing := len(whole+frac) - len(digits)
-	return e-len(frac)+trailing >= 0
 }
 
 func keys(m obj) []string {

@@ -29,13 +29,17 @@ const digest = "0000000000000000000000000000000000000000000000000000000000000000
 const other = "1111111111111111111111111111111111111111111111111111111111111111"
 
 const permissionRequest = `{"requestId":"n:r2","type":"permission","revision":1,"status":"pending",
- "permission":{"options":[{"optionId":"allow","name":"Allow","kind":"allow_once"},{"optionId":"deny","name":"Deny","kind":"reject_once"}]}}`
+ "permission":{"options":[{"optionId":"allow","name":"Allow","kind":"allow_once"},{"optionId":"always","name":"Always","kind":"allow_always"},
+  {"optionId":"deny","name":"Deny","kind":"reject_once"}]}}`
 
 const formRequest = `{"requestId":"n:r3","type":"question","revision":1,"status":"pending",
  "question":{"message":"m","mode":"form","schema":{"type":"object","required":["name"],"properties":{
   "name":{"type":"string"},"count":{"type":"integer"},"ok":{"type":"boolean"},
   "color":{"type":"string","enum":["red","blue"]},"size":{"type":"string","oneOf":[{"const":"s","title":"Small"},{"const":"l","title":"Large"}]},
-  "tags":{"type":"array","items":{"type":"string","enum":["t1","t2"]}}}}}}`
+  "tags":{"type":"array","items":{"type":"string","enum":["t1","t2"]},"maxItems":2},
+  "word":{"type":"string","minLength":2,"maxLength":4},"level":{"type":"integer","minimum":1,"maximum":3}}}}}`
+
+const urlRequest = `{"requestId":"n:r4","type":"question","revision":1,"status":"pending","question":{"message":"m","mode":"url","url":"https://example.org/x"}}`
 
 func TestAcceptsAnswersBoundToWhatWasAsked(t *testing.T) {
 	for _, c := range []struct{ req, ans string }{
@@ -44,7 +48,13 @@ func TestAcceptsAnswersBoundToWhatWasAsked(t *testing.T) {
 		{questionRequest, `{"revision":2,"inputDigest":"` + digest + `","action":"decline"}`},
 		{permissionRequest, `{"revision":1,"outcome":"selected","optionId":"allow","updatedInput":{"path":"b"}}`},
 		{permissionRequest, `{"revision":1,"outcome":"cancelled"}`},
-		{formRequest, `{"revision":1,"action":"accept","content":{"name":"x","count":3,"ok":true,"color":"red","size":"l","tags":["t2"]}}`},
+		{formRequest, `{"revision":1,"action":"accept","content":{"name":"x","count":3,"ok":true,"color":"red","size":"l","tags":["t2"],"word":"abc","level":3}}`},
+		{formRequest, `{"revision":1.0,"action":"accept","content":{"name":"x","count":3.0}}`},
+		{permissionRequest, `{"revision":1,"outcome":"selected","optionId":"always","rules":[{"optionId":"always","kind":"k","value":1}]}`},
+		{permissionRequest, `{"revision":1,"outcome":"selected","optionId":"deny","message":"not now","interrupt":true}`},
+		{questionRequest, `{"revision":2,"inputDigest":"` + digest + `","action":"accept","content":{"q2":[]},"notes":{"q2":"none fit"}}`},
+		{strings.Replace(formRequest, `"schema"`, `"questions":[],"schema"`, 1), `{"revision":1,"action":"accept","content":{"name":"x"}}`},
+		{urlRequest, `{"revision":1,"action":"accept"}`},
 	} {
 		if err := CheckAnswer(parse(t, c.req), parse(t, c.ans)); err != nil {
 			t.Errorf("%s: %v", c.ans, err)
@@ -86,6 +96,25 @@ func TestRefusesAnswersNotBoundToWhatWasAsked(t *testing.T) {
 		{"a value not among oneOf", formRequest, `{"revision":1,"action":"accept","content":{"name":"x","size":"m"}}`, "/content/size", "one of"},
 		{"an item not enumerated", formRequest, `{"revision":1,"action":"accept","content":{"name":"x","tags":["t3"]}}`, "/content/tags/0", "one of"},
 		{"an unknown property", formRequest, `{"revision":1,"action":"accept","content":{"name":"x","zzz":1}}`, "/content/zzz", "property"},
+		{"rules with a one-time option", permissionRequest, `{"revision":1,"outcome":"selected","optionId":"allow","rules":[{"optionId":"allow","kind":"k","value":1}]}`, "/rules", "always"},
+		{"rules naming another option", permissionRequest, `{"revision":1,"outcome":"selected","optionId":"always","rules":[{"optionId":"zzz","kind":"k","value":1}]}`, "/rules/0/optionId", "always"},
+		{"an edit with a cancel", permissionRequest, `{"revision":1,"outcome":"cancelled","updatedInput":{}}`, "/updatedInput", "selected"},
+		{"rules with a cancel", permissionRequest, `{"revision":1,"outcome":"cancelled","rules":[]}`, "/rules", "selected"},
+		{"a message with an allow", permissionRequest, `{"revision":1,"outcome":"selected","optionId":"allow","message":"x"}`, "/message", "reject"},
+		{"an interrupt with an allow", permissionRequest, `{"revision":1,"outcome":"selected","optionId":"allow","interrupt":true}`, "/interrupt", "reject"},
+		{"an acknowledgement in an answer", permissionRequest, `{"revision":1,"outcome":"cancelled","acknowledged":true}`, "/acknowledged", "reader"},
+		{"a permission's message in a question's answer", questionRequest, q(`"action":"decline","message":"x"`), "/message", "permission"},
+		{"notes with a decline", questionRequest, q(`"action":"decline","notes":{"q1":"x"}`), "/notes", "accept"},
+		{"notes on a form", formRequest, `{"revision":1,"action":"accept","content":{"name":"x"},"notes":{"name":"y"}}`, "/notes", "questions"},
+		{"content for a url", urlRequest, `{"revision":1,"action":"accept","content":{"a":"b"}}`, "/content", "no content"},
+		{"an accept for an incomplete question", strings.Replace(questionRequest, `"status":"pending"`, `"status":"pending","incomplete":true`, 1), q(`"action":"accept","content":{"q1":"Yes"}`), "/action", "incomplete"},
+		{"two questions of one id", strings.Replace(questionRequest, `"id":"q2"`, `"id":"q1"`, 1), q(`"action":"accept","content":{"q4":"x"}`), "", "two questions"},
+		{"a string too short", formRequest, `{"revision":1,"action":"accept","content":{"name":"x","word":"a"}}`, "/content/word", "at least"},
+		{"a string too long", formRequest, `{"revision":1,"action":"accept","content":{"name":"x","word":"abcde"}}`, "/content/word", "at most"},
+		{"a number below its minimum", formRequest, `{"revision":1,"action":"accept","content":{"name":"x","level":0}}`, "/content/level", "at least"},
+		{"a number above its maximum", formRequest, `{"revision":1,"action":"accept","content":{"name":"x","level":4}}`, "/content/level", "at most"},
+		{"too many items", formRequest, `{"revision":1,"action":"accept","content":{"name":"x","tags":["t1","t2","t1"]}}`, "/content/tags", "at most"},
+		{"an item twice", formRequest, `{"revision":1,"action":"accept","content":{"name":"x","tags":["t1","t1"]}}`, "/content/tags/1", "twice"},
 	} {
 		err := CheckAnswer(parse(t, c.req), parse(t, c.ans))
 		var e *Error
@@ -99,11 +128,14 @@ func TestRefusesAnswersNotBoundToWhatWasAsked(t *testing.T) {
 	}
 }
 
-func TestIsInteger(t *testing.T) {
-	for s, want := range map[string]bool{"0": true, "-0": true, "3": true, "1.0": true, "1e2": true, "120e-1": true,
-		"1.5": false, "1e-1": false, "0.0": true, "2.50e1": true, "2.55e1": false, "-7": true, "1E+3": true} {
-		if got := isInteger(s); got != want {
-			t.Errorf("isInteger(%s) = %v, want %v", s, got, want)
-		}
+// TestGoNumbers: an answer built in Go, with Go numbers rather than decoded json.Number, is read by value.
+func TestGoNumbers(t *testing.T) {
+	ans := map[string]any{"revision": 1, "action": "accept", "content": map[string]any{"name": "x", "count": 3, "level": 2.0}}
+	if err := CheckAnswer(parse(t, formRequest), ans); err != nil {
+		t.Fatal(err)
+	}
+	ans["content"].(map[string]any)["count"] = 1.5
+	if err := CheckAnswer(parse(t, formRequest), ans); err == nil {
+		t.Fatal("1.5 passed for an integer")
 	}
 }

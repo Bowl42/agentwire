@@ -1117,6 +1117,11 @@ Answer:
 | `rules` | [Rule]? | extension: the rules remembered |
 | `interrupt` | bool? | extension (Claude Code `interrupt`; Codex `cancel`) |
 
+An answer's fields go with its choice: `updatedInput` with an `allow_*`
+option; `rules` with an `*_always` option, each rule naming that option;
+`message` and `interrupt` with a `reject_*` option. With `outcome:
+cancelled` the answer holds none of them.
+
 Native decisions:
 
 | Native | Option kind |
@@ -1171,7 +1176,7 @@ The answer is `{action: accept | decline | cancel, content?: {name:
 value}, notes?: {id: string}}`: `v1:CreateElicitationResponse`,
 `v1:ElicitationAcceptAction`, and `notes` an extension.
 
-- For `questions`, `content` is keyed by question `id`. A single-choice or free-text question takes a string, a `multiSelect` one a list of distinct strings. Each string is an option's `label`, or free text where the question takes it. A question the answer leaves out is unanswered.
+- For `questions`, `content` is keyed by question `id`. A single-choice or free-text question takes a string, a `multiSelect` one a list of distinct strings (empty: none chosen). Each string is an option's `label`, or free text where the question takes it. A question the answer leaves out is unanswered.
 - For a form (`schema` without `questions`), `content` is keyed by property name, each value of its property's type: a string, number, integer or boolean, or a list of strings for a multi-select.
 - `notes` is free text the user adds beside a question's answer, keyed by question `id`: a choice and a remark on it, which `content` alone cannot hold. It goes only with `accept`, and only for questions the answer answers.
 
