@@ -744,8 +744,9 @@ model APIs carry:
 by digest. A content entry whose Part is media with no `data`, `url` or
 `file_id`, and whose `meta` gives `sha256` (and `size`), says so: the model
 received the bytes whose SHA-256 that is, and the host holds them. The
-Part enters the history without its bytes, and the projection reports
-`external_content` with the entity's ref (§16.6). Media with neither bytes
+Part enters the history without its bytes, carrying its `sha256` and
+`size` in `extra.agentwire` (§16.1) for the host to fetch them by, and the
+projection reports `external_content` with the entity's ref (§16.6). Media with neither bytes
 nor a digest says nothing of where its bytes are.
 
 Rules for content:
@@ -1051,6 +1052,7 @@ output as base64 bytes). In v1, terminals belong to the client:
 - `terminal/output` (`v1:TerminalOutputResponse`).
 
 A command that completes within its call needs no terminal.
+
 
 ### 8.1 Watches
 
@@ -1554,6 +1556,16 @@ only `complete`.
 | `raw` and unknown update types | §16.4 |
 | A `loss` update in the log, an entry the reader could not read | The projection is incomplete from there: reason `data_lost` (with the loss's first ref, if any), or `redacted` for a loss of kind `redacted` (§20.8) |
 | An entity that contributes and is `incomplete` | Contributes what it has; reason `incomplete_entity` |
+
+**Annotations.** What modelwire's Message and Part cannot say, the
+projection puts under their `extra.agentwire`:
+
+- on an assistant message, `model`: the model of its step, else of its message. Signed reasoning and server-tool payloads in it are valid only on that model;
+- on an assistant message, `stopped: true` where it holds a message cut short by a cancel and kept in context (§6.3), so the next request can say the reply was stopped;
+- on a Part of media the host holds (§6.1), its `sha256` and `size`.
+
+They are agentwire's notes on the history, not model input: a host reads
+them and strips them before it sends the history to a model.
 
 **Eligibility does not depend on position.** An item contributes only if
 both of these hold:

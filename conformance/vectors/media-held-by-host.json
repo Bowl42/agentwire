@@ -70,6 +70,12 @@
               "media": {
                 "mime_type": "image/png",
                 "filename": "shot.png"
+              },
+              "extra": {
+                "agentwire": {
+                  "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                  "size": 48213
+                }
               }
             }
           ]

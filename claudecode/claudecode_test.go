@@ -91,13 +91,13 @@ func folded(t *testing.T, log []json.RawMessage) (fold.Result, map[string]any, m
 // The expected model history of the turn, as the synthetic model was asked and answered.
 const wantMessages = `[
  {"role":"user","parts":[{"type":"text","text":"SLICE: print hello with echo"}]},
- {"role":"assistant","parts":[
+ {"role":"assistant","extra":{"agentwire":{"model":"claude-sonnet-4-5"}},"parts":[
   {"type":"reasoning","origin":"anthropic.messages","reasoning":{"text":"The user wants a greeting printed; I will write it with echo."},"signature":"c3ludGhldGljLXNpZ25hdHVyZQ=="},
   {"type":"text","text":"Let me run that."},
   {"type":"text","text":"It writes one file."},
   {"type":"tool_call","tool_call":{"id":"toolu_slice_01","name":"Bash","arguments":{"command":"echo hello > greeting.txt","description":"Write hello to a file"}}}]},
  {"role":"tool","parts":[{"type":"tool_result","tool_result":{"call_id":"toolu_slice_01","content":[{"type":"text","text":"(Bash completed with no output)"}]}}]},
- {"role":"assistant","parts":[{"type":"text","text":"The file now says hello."}]}
+ {"role":"assistant","extra":{"agentwire":{"model":"claude-sonnet-4-5"}},"parts":[{"type":"text","text":"The file now says hello."}]}
 ]`
 
 func messages(t *testing.T, proj map[string]any) any {

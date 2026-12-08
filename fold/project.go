@@ -15,6 +15,7 @@ type atom struct {
 	role  string
 	group string
 	parts []any
+	notes obj // for the message's extra.agentwire: what modelwire's Message cannot say (§16.1)
 }
 
 type itemKey struct {
@@ -394,6 +395,20 @@ func (p *projector) entryParts(r Ref, x any) ([]any, bool) {
 	case "part":
 		if heldByHost(m) {
 			p.reason("external_content", refp(r)) // the model saw bytes the host holds, not the log (§6.1)
+			// The Part carries the digest the host fetches the bytes by, in a copy: state is not changed.
+			part := copyJSON(m["part"]).(obj)
+			meta, _ := m["meta"].(obj)
+			aw := obj{"sha256": meta["sha256"]}
+			if n, ok := meta["size"]; ok {
+				aw["size"] = n
+			}
+			ex, _ := part["extra"].(obj)
+			if ex == nil {
+				ex = obj{}
+			}
+			ex["agentwire"] = aw
+			part["extra"] = ex
+			return []any{part}, true
 		}
 		return []any{m["part"]}, true
 	case "resource_link":
@@ -414,6 +429,20 @@ func (p *projector) entryParts(r Ref, x any) ([]any, bool) {
 // output adds a step's output as one assistant message (§5.5, §16.1).
 func (p *projector) output(s obj) {
 	sid := str(s["stepId"])
+	// The model of the step, else of its message: what signed reasoning or server-tool payloads in its
+	// Parts are valid on (§16.1).
+	notesFor := func(e obj) obj {
+		n := obj{}
+		if m := str(s["model"]); m != "" {
+			n["model"] = m
+		} else if m := str(e["model"]); m != "" {
+			n["model"] = m
+		}
+		if str(e["status"]) == "cancelled" {
+			n["stopped"] = true // cut short by a cancel and kept in context (§6.3)
+		}
+		return n
+	}
 	outs, has := s["output"]
 	var refs []any
 	switch {
@@ -487,19 +516,19 @@ func (p *projector) output(s obj) {
 					continue
 				}
 				if ps, ok := p.entryParts(lr, entries[part]); ok {
-					p.atoms = append(p.atoms, atom{ref: lr, part: part, role: "assistant", group: group, parts: ps})
+					p.atoms = append(p.atoms, atom{ref: lr, part: part, role: "assistant", group: group, parts: ps, notes: notesFor(e)})
 				}
 				continue
 			}
 			for i, x := range entries {
 				if ps, ok := p.entryParts(lr, x); ok {
-					p.atoms = append(p.atoms, atom{ref: lr, part: i, role: "assistant", group: group, parts: ps})
+					p.atoms = append(p.atoms, atom{ref: lr, part: i, role: "assistant", group: group, parts: ps, notes: notesFor(e)})
 				}
 			}
 		case "toolCall":
 			parts, ok := p.callParts(lr, e)
 			if ok {
-				p.atoms = append(p.atoms, atom{ref: lr, part: -1, role: "assistant", group: group, parts: parts})
+				p.atoms = append(p.atoms, atom{ref: lr, part: -1, role: "assistant", group: group, parts: parts, notes: notesFor(obj{})})
 			}
 		default:
 			p.reason("missing_reference", refp(full))
@@ -689,9 +718,12 @@ func (p *projector) messages() []any {
 		if a.group == prev && len(out) > 0 {
 			m := out[len(out)-1].(obj)
 			m["parts"] = append(list(m["parts"]), a.parts...)
+			annotate(m, a.notes)
 			continue
 		}
-		out = append(out, obj{"role": a.role, "parts": append([]any{}, a.parts...)})
+		m := obj{"role": a.role, "parts": append([]any{}, a.parts...)}
+		annotate(m, a.notes)
+		out = append(out, m)
 		prev = a.group
 	}
 	return out
@@ -747,4 +779,30 @@ func heldByHost(entry obj) bool {
 		}
 	}
 	return true
+}
+
+// annotate adds a projected message's notes to its extra.agentwire: the first model named, and stopped
+// if any of its items was.
+func annotate(m obj, notes obj) {
+	if len(notes) == 0 {
+		return
+	}
+	ex, _ := m["extra"].(obj)
+	if ex == nil {
+		ex = obj{}
+		m["extra"] = ex
+	}
+	aw, _ := ex["agentwire"].(obj)
+	if aw == nil {
+		aw = obj{}
+		ex["agentwire"] = aw
+	}
+	if _, has := aw["model"]; !has {
+		if v, ok := notes["model"]; ok {
+			aw["model"] = v
+		}
+	}
+	if notes["stopped"] == true {
+		aw["stopped"] = true
+	}
 }

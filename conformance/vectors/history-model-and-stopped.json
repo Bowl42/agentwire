@@ -1,0 +1,217 @@
+{
+  "description": "An answer cut short by a cancel and kept in context is marked stopped in the history, and each assistant message names the model that produced it.",
+  "spec": [
+    "§6.3",
+    "§16.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Write a story"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "model": "model-a",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a1",
+        "stepId": "n:s1",
+        "status": "cancelled",
+        "cancelledKept": true,
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Once upon"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "cancelled",
+        "output": [
+          {
+            "ref": {
+              "kind": "message",
+              "id": "n:a1"
+            }
+          }
+        ],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t2",
+        "status": "running",
+        "promptMessageId": "n:u2"
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u2",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Go on"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "8",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "status": "running",
+        "turnId": "n:t2"
+      }
+    },
+    {
+      "seq": "9",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:a2",
+        "stepId": "n:s2",
+        "status": "final",
+        "model": "model-b",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "a time"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": "10",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "status": "completed",
+        "output": [
+          {
+            "ref": {
+              "kind": "message",
+              "id": "n:a2"
+            }
+          }
+        ],
+        "turnId": "n:t2"
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Write a story"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Once upon"
+            }
+          ],
+          "extra": {
+            "agentwire": {
+              "model": "model-a",
+              "stopped": true
+            }
+          }
+        },
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "Go on"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "parts": [
+            {
+              "type": "text",
+              "text": "a time"
+            }
+          ],
+          "extra": {
+            "agentwire": {
+              "model": "model-b"
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}
