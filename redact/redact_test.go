@@ -146,10 +146,12 @@ func TestStateMatchesTheRedactedLog(t *testing.T) {
 	}
 	var want map[string]any
 	json.Unmarshal(red.State, &want)
-	g, _ := json.Marshal(got["entities"].(map[string]any)["toolCall"])
-	w, _ := json.Marshal(want["entities"].(map[string]any)["toolCall"])
-	if string(g) != string(w) {
-		t.Fatalf("redacted state:\n%s\nfold of the redacted log:\n%s", g, w)
+	for _, part := range []string{"entities", "session"} {
+		g, _ := json.Marshal(got[part])
+		w, _ := json.Marshal(want[part])
+		if string(g) != string(w) {
+			t.Errorf("%s, redacted state:\n%s\nfold of the redacted log:\n%s", part, g, w)
+		}
 	}
 	if strings.Contains(fmt.Sprint(got), "SECRET") {
 		t.Fatal("the redacted state holds the secret")
@@ -167,5 +169,97 @@ func TestDisplayFieldLeavesEntityComplete(t *testing.T) {
 	e := got["entities"].(map[string]any)["toolCall"].(map[string]any)["n:c1"].(map[string]any)
 	if _, ok := e["title"]; ok || e["incomplete"] != nil {
 		t.Fatalf("%v", e)
+	}
+}
+
+// TestRecordsOfSelectedFieldsHoldNothing: a selected field the writer had already omitted at the bounds,
+// or cut, keeps no size or digest of it: its record becomes a redaction record, its cut record goes.
+func TestRecordsOfSelectedFieldsHoldNothing(t *testing.T) {
+	rd, err := New(json.RawMessage(header), secret)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, keep, err := rd.Entry(json.RawMessage(`{"seq":"1","update":{"sessionUpdate":"tool_call_update","toolCallId":"n:c1",` +
+		`"omitted":[{"field":"result","reason":"bounds","bytes":99999,"sha256":"` + strings.Repeat("ab", 32) + `"}],` +
+		`"truncated":[{"field":"title","originalBytes":77777}],"incomplete":true}}`))
+	if err != nil || !keep {
+		t.Fatal(err)
+	}
+	for _, leak := range []string{"99999", "abab", "77777"} {
+		if strings.Contains(string(out), leak) {
+			t.Errorf("the entry keeps %s: %s", leak, out)
+		}
+	}
+	st := map[string]any{"entities": map[string]any{"toolCall": map[string]any{"n:c1": map[string]any{
+		"toolCallId": "n:c1", "createdSeq": "1", "incomplete": true,
+		"omitted":   []any{map[string]any{"field": "result", "bytes": json.Number("99999"), "sha256": strings.Repeat("ab", 32)}},
+		"truncated": []any{map[string]any{"field": "title", "originalBytes": json.Number("77777")}}, "title": "read SE"}}}}
+	got, err := State(st, secret)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := json.Marshal(got)
+	for _, leak := range []string{"99999", "abab", "77777", "read SE"} {
+		if strings.Contains(string(b), leak) {
+			t.Errorf("the state keeps %s: %s", leak, b)
+		}
+	}
+}
+
+// TestChunkFieldsSelected: a chunk with a selected field other than its value loses that field and stays a
+// chunk.
+func TestChunkFieldsSelected(t *testing.T) {
+	rd, err := New(json.RawMessage(header), func(r fold.Ref, f string) bool { return f == "stepId" })
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, _, err := rd.Entry(json.RawMessage(`{"seq":"1","update":{"sessionUpdate":"agent_message_chunk","messageId":"n:a1","stepId":"n:SECRETSTEP","content":{"kind":"part","part":{"type":"text","text":"a"}}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(out), "SECRETSTEP") || !strings.Contains(string(out), `"agent_message_chunk"`) {
+		t.Fatalf("%s", out)
+	}
+}
+
+// TestSessionUpdatesSelected: a session-level update whose session field is selected leaves the same
+// session as redacting the folded state.
+func TestSessionUpdatesSelected(t *testing.T) {
+	sel := func(r fold.Ref, f string) bool { return r.Kind == "session" && f == "usage" }
+	log := []json.RawMessage{json.RawMessage(header),
+		json.RawMessage(`{"seq":"1","update":{"sessionUpdate":"usage_update","used":12345,"size":200000}}`)}
+	rd, err := New(log[0], sel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, _, err := rd.Entry(log[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(e), "12345") {
+		t.Fatalf("the entry keeps the usage: %s", e)
+	}
+	red, _ := fold.Fold([]json.RawMessage{log[0], e}, validate.Defaults())
+	whole, _ := fold.Fold(log, validate.Defaults())
+	var st map[string]any
+	d := json.NewDecoder(strings.NewReader(string(whole.State)))
+	d.UseNumber()
+	d.Decode(&st)
+	got, _ := State(st, sel)
+	var want map[string]any
+	json.Unmarshal(red.State, &want)
+	g, _ := json.Marshal(got["session"])
+	w, _ := json.Marshal(want["session"])
+	if string(g) != string(w) {
+		t.Fatalf("redacted state's session %s, the redacted log's %s", g, w)
+	}
+}
+
+// TestTruncatedLogRefused: a log that begins at a checkpoint cannot be redacted entry by entry, as the
+// checkpoints go; it is redacted from its folded state.
+func TestTruncatedLogRefused(t *testing.T) {
+	h := strings.Replace(header, `"requires":[]`, `"requires":[],"truncatedBefore":"5"`, 1)
+	if _, err := New(json.RawMessage(h), secret); err == nil {
+		t.Fatal("a truncated log was taken")
 	}
 }

@@ -2095,8 +2095,13 @@ says what it left out:
 - **The history** is incomplete wherever something left out would have reached it. The reason is `redacted`, with the entity's ref (§16.6), in place of `incomplete_entity`, `data_lost`, or a `missing_reference` for a result left out or to an entity whose entries were left out. A redacted display field leaves the history complete.
 
 Package `redact` makes redacted copies: of folded state (`State`), and of a
-log entry by entry (`Redactor`), which leaves out a chunk whose value is
-chosen as a `redacted` loss and drops checkpoints.
+log entry by entry (`Redactor`), which agree. A field left out takes with
+it any record of its size or digest (an omission at the bounds, a cut). A
+chunk whose value is chosen becomes its entity's update holding the
+record; a session-level update whose field is chosen, a
+`session_info_update` holding it; an update about no single entity that
+holds a chosen value, a `redacted` loss. Checkpoints are dropped, and a log
+that begins at one is redacted from its folded state instead.
 
 A redacted copy is not the original. Digests, checkpoints' state digests
 (§20.6) and duplicate detection (§3.4) see other entries, so the redactor
