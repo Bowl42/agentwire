@@ -149,6 +149,7 @@ func New(header json.RawMessage, lim validate.Limits) (*Folder, error) {
 			f.unreported = append(f.unreported, str(x))
 		}
 	}
+	clear(f.changed) // the session as the header gives it is no change
 	return f, nil
 }
 
@@ -316,7 +317,10 @@ func (f *Folder) enforce() {
 	}
 }
 
-func (f *Folder) sizeSession() { f.sessionSize = int(canonicalSize(f.session)) }
+func (f *Folder) sizeSession() {
+	f.sessionSize = int(canonicalSize(f.session))
+	f.changed[f.sessionRef()] = true
+}
 
 // Feed folds one entry, given as its encoded line.
 func (f *Folder) Feed(raw []byte) {

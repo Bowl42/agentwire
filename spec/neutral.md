@@ -1973,6 +1973,10 @@ of the parts) with the whole checkpoint state: session, entities,
 - It never re-reads values it omitted.
 - An entity whose state alone exceeds the encoded-update limit cannot be held whole by a part. The writer then writes no checkpoint for that `asOfSeq`, and writes a `loss` (`checkpoint_refused`) naming the entity. Readers then fold from an earlier checkpoint or the start.
 
+Package `fold` writes checkpoints so (`Folder.Checkpoint`): the parts'
+updates, each leaving room in the encoded-update limit for the entry that
+carries it, or a refusal naming the entity no part can hold.
+
 ### 20.7 Reducer bounds
 
 A reducer folds incrementally: it takes the header, then one entry at a

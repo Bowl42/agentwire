@@ -1196,6 +1196,7 @@ func (f *Folder) evictOldest(keep Ref) bool {
 		return false
 	}
 	delete(f.ents[best.Kind], best.ID)
+	f.changed[best] = true
 	f.total -= f.sizes[best]
 	delete(f.sizes, best)
 	delete(f.live, best)

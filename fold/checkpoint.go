@@ -280,6 +280,11 @@ func (f *Folder) restore(a *assembly, state obj) {
 	if ents, ok := state["entities"].(obj); ok {
 		// The restored entities replace the folded ones: what was kept about those goes with them.
 		f.lists, f.builders = map[fieldKey]*listSize{}, map[partKey]*strings.Builder{}
+		for kind, m := range f.ents {
+			for id := range m {
+				f.changed[Ref{Kind: kind, ID: id}] = true
+			}
+		}
 		kinds := make([]string, 0, len(ents))
 		for kind := range ents {
 			kinds = append(kinds, kind)
@@ -299,6 +304,7 @@ func (f *Folder) restore(a *assembly, state obj) {
 				r := Ref{Kind: kind, ID: id}
 				f.boundEntity(kind, eo, r) // every bound applies to restored values too (§20.7)
 				km[id] = eo
+				f.changed[r] = true
 				f.sizes[r] = int(canonicalSize(eo))
 				f.total += f.sizes[r]
 			}
