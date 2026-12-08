@@ -793,6 +793,23 @@ vec("request-raise-without-held-revision",
         {"sessionUpdate": "request_update", "requestId": "n:r2", "revision": 2, "permission": perm2}),
     {"state": {"entities": {"request": {"n:r2": dict({k: v for k, v in permission_state().items() if k != "revision"},
         revision=2, permission=perm2)}}}})
+# A step's own error, cost and times (§5.4).
+step_err = {"message": "overloaded", "code": "overloaded_error", "retry": {"attempt": 1, "maxAttempts": 3, "delayMs": 2000}}
+vec("step-error-cost-times",
+    "A failed attempt keeps its error, with its retry, and each attempt its cost and times.",
+    ["§5.4"],
+    [header()] + entries(turn_start("n:t1", "n:u1"), prompt("n:u1", "Hi"),
+        step("n:s1", "n:t1", status="running", attempt=1, startedAt="2026-12-08T10:00:00.000Z"),
+        step("n:s1", "n:t1", status="failed", error=step_err, endedAt="2026-12-08T10:00:01.500Z", durationMs=1500, output=[]),
+        step("n:s2", "n:t1", status="running", attempt=2, retryOf="n:s1", output=[]),
+        step("n:s2", "n:t1", cost={"amount": "0.0042", "currency": "USD"}),
+        step("n:s2", "n:t1", cost={"amount": "0.0051", "currency": "USD"})),
+    {"state": {"entities": {"step": {
+        "n:s1": {"stepId": "n:s1", "turnId": "n:t1", "status": "failed", "attempt": 1, "startedAt": "2026-12-08T10:00:00.000Z",
+                 "error": step_err, "endedAt": "2026-12-08T10:00:01.500Z", "durationMs": 1500, "output": []},
+        "n:s2": {"stepId": "n:s2", "turnId": "n:t1", "status": "running", "attempt": 2, "retryOf": "n:s1", "output": [],
+                 "cost": {"amount": "0.0051", "currency": "USD"}}}}},
+     "projection": {"complete": True, "reasons": []}})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",

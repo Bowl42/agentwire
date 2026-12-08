@@ -3442,8 +3442,16 @@
           "type": "string",
           "x-agentwire-class": "set-once"
         },
+        "error": {
+          "$ref": "#/$defs/ErrorInfo",
+          "x-agentwire-class": "set-once"
+        },
         "usage": {
           "$ref": "modelwire-neutral.schema.json#/$defs/Usage",
+          "x-agentwire-class": "patchable"
+        },
+        "cost": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Cost",
           "x-agentwire-class": "patchable"
         },
         "inputs": {
@@ -3462,6 +3470,19 @@
         },
         "seqOrderIsModelOrder": {
           "type": "boolean",
+          "x-agentwire-class": "set-once"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
           "x-agentwire-class": "set-once"
         },
         "native": {
@@ -3550,8 +3571,14 @@
         "stopDetail": {
           "type": "string"
         },
+        "error": {
+          "$ref": "#/$defs/ErrorInfo"
+        },
         "usage": {
           "$ref": "modelwire-neutral.schema.json#/$defs/Usage"
+        },
+        "cost": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Cost"
         },
         "inputs": {
           "type": "array",
@@ -3567,6 +3594,16 @@
         },
         "seqOrderIsModelOrder": {
           "type": "boolean"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
         },
         "native": {
           "$ref": "#/$defs/Native"
@@ -6979,8 +7016,16 @@
           "type": "string",
           "x-agentwire-class": "set-once"
         },
+        "error": {
+          "$ref": "#/$defs/ErrorInfo",
+          "x-agentwire-class": "set-once"
+        },
         "usage": {
           "$ref": "modelwire-neutral.schema.json#/$defs/Usage",
+          "x-agentwire-class": "patchable"
+        },
+        "cost": {
+          "$ref": "modelwire-neutral.schema.json#/$defs/Cost",
           "x-agentwire-class": "patchable"
         },
         "inputs": {
@@ -6999,6 +7044,19 @@
         },
         "seqOrderIsModelOrder": {
           "type": "boolean",
+          "x-agentwire-class": "set-once"
+        },
+        "startedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "endedAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "set-once"
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
           "x-agentwire-class": "set-once"
         },
         "native": {

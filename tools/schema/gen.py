@@ -197,9 +197,11 @@ kind("step", "stepId", [
     ("stepId", ref("Id"), "id"), ("turnId", ref("Id"), "link"), ("responseId", S, "once"), ("attempt", U, "once"),
     ("retryOf", ref("Id"), "once"), ("model", S, "once"),
     ("status", enum("pending", "running", "completed", "failed", "cancelled"), "patch"),
-    ("stopReason", mw("StopReason"), "once"), ("stopDetail", S, "once"), ("usage", mw("Usage"), "patch"),
+    ("stopReason", mw("StopReason"), "once"), ("stopDetail", S, "once"), ("error", ref("ErrorInfo"), "once"),
+    ("usage", mw("Usage"), "patch"), ("cost", mw("Cost"), "patch"),
     ("inputs", arr(ref("HistoryRef")), "patch"), ("output", arr(ref("OutputRef")), "patch"),
-    ("seqOrderIsModelOrder", B, "once")])
+    ("seqOrderIsModelOrder", B, "once"), ("startedAt", ref("Time"), "once"), ("endedAt", ref("Time"), "once"),
+    ("durationMs", U, "once")])
 kind("message", "messageId", [
     ("messageId", ref("Id"), "id"), ("content", arr(ref("Content")), "clear"),
     ("status", enum("live", "final", "cancelled"), "patch"), ("stepId", ref("Id"), "link"),

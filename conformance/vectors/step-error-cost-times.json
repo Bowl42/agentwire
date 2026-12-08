@@ -1,0 +1,159 @@
+{
+  "description": "A failed attempt keeps its error, with its retry, and each attempt its cost and times.",
+  "spec": [
+    "§5.4"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "Hi"
+            }
+          }
+        ],
+        "delivery": "prompt",
+        "deliveryState": "delivered"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "running",
+        "attempt": 1,
+        "startedAt": "2026-12-08T10:00:00.000Z",
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s1",
+        "status": "failed",
+        "error": {
+          "message": "overloaded",
+          "code": "overloaded_error",
+          "retry": {
+            "attempt": 1,
+            "maxAttempts": 3,
+            "delayMs": 2000
+          }
+        },
+        "endedAt": "2026-12-08T10:00:01.500Z",
+        "durationMs": 1500,
+        "output": [],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "status": "running",
+        "attempt": 2,
+        "retryOf": "n:s1",
+        "output": [],
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "cost": {
+          "amount": "0.0042",
+          "currency": "USD"
+        },
+        "turnId": "n:t1"
+      }
+    },
+    {
+      "seq": "7",
+      "update": {
+        "sessionUpdate": "step_update",
+        "stepId": "n:s2",
+        "cost": {
+          "amount": "0.0051",
+          "currency": "USD"
+        },
+        "turnId": "n:t1"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "step": {
+          "n:s1": {
+            "stepId": "n:s1",
+            "turnId": "n:t1",
+            "status": "failed",
+            "attempt": 1,
+            "startedAt": "2026-12-08T10:00:00.000Z",
+            "error": {
+              "message": "overloaded",
+              "code": "overloaded_error",
+              "retry": {
+                "attempt": 1,
+                "maxAttempts": 3,
+                "delayMs": 2000
+              }
+            },
+            "endedAt": "2026-12-08T10:00:01.500Z",
+            "durationMs": 1500,
+            "output": [],
+            "createdSeq": "3"
+          },
+          "n:s2": {
+            "stepId": "n:s2",
+            "turnId": "n:t1",
+            "status": "running",
+            "attempt": 2,
+            "retryOf": "n:s1",
+            "output": [],
+            "cost": {
+              "amount": "0.0051",
+              "currency": "USD"
+            },
+            "createdSeq": "5"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "projection": {
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

@@ -635,7 +635,10 @@ A **step** is one attempt at one model request, and what it produced.
 | `status` | patchable | `pending \| running \| completed \| failed \| cancelled`, open | `pending`: the request is not made yet, only its inputs are known |
 | `stopReason` | set-once | mw.StopReason? | In modelwire's words |
 | `stopDetail` | set-once | string? | The native stop reason (`mw.Response.StopDetail`) |
+| `error` | set-once | Error? | §14: why this attempt failed, with its `retry` where the agent retries it (`attempt`, `maxAttempts`, `delayMs`). With `status: failed` |
 | `usage` | patchable | mw.Usage? | This attempt's usage |
+| `cost` | patchable | mw.Cost? | This attempt's cost, as the agent reports it |
+| `startedAt` / `endedAt`, `durationMs` | set-once | time?, int? | When the request was made and its response ended |
 | `inputs` | patchable | [HistoryRef]? | What entered the model's context immediately before this request, in the order the model saw it (§16.2) |
 | `output` | patchable | [OutputRef]? | The order of what the model produced (§5.5) |
 | `seqOrderIsModelOrder` | set-once | bool? | The codec states that the step's outputs appear in the log in the order the model produced them (§5.5) |
