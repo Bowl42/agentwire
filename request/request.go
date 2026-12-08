@@ -167,6 +167,11 @@ func effectOf(opt obj) (string, error) {
 		fromKind = "reject"
 	}
 	effect := str(opt["effect"])
+	switch effect {
+	case "", "allow", "reject", "allow_modified":
+	default:
+		return "", fmt.Errorf("its effect, %q, is none this package knows", effect)
+	}
 	if effect == "" {
 		if fromKind == "" {
 			return "", fmt.Errorf("the option has neither a known kind nor an effect")

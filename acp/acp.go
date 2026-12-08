@@ -1589,6 +1589,11 @@ func optionsIn(opts []any) []any {
 		m := o(x)
 		aw := o(o(m["_meta"])["agentwire"])
 		eff, ok := aw["effect"]
+		switch eff {
+		case "allow", "reject", "allow_modified":
+		default:
+			ok = false // not ours to read: it stays a leftover
+		}
 		if !ok {
 			out[i] = x
 			continue

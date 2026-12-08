@@ -144,3 +144,17 @@ func TestOptionEffectTravelsInMeta(t *testing.T) {
 		t.Fatalf("the effect also kept as _meta: %v", opt)
 	}
 }
+
+// TestUnknownEffectInMetaKept: an effect in _meta.agentwire that is none of the three is not taken for
+// the option's; it stays a leftover.
+func TestUnknownEffectInMetaKept(t *testing.T) {
+	opts := optionsIn([]any{map[string]any{"optionId": "x", "name": "X", "kind": "allow_once",
+		"_meta": map[string]any{"agentwire": map[string]any{"effect": "send_twice"}}}})
+	o := opts[0].(map[string]any)
+	if _, ok := o["effect"]; ok {
+		t.Fatalf("an unknown effect was taken: %v", o)
+	}
+	if _, ok := o["_meta"]; !ok {
+		t.Fatalf("the unknown effect was dropped: %v", o)
+	}
+}

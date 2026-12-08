@@ -168,3 +168,12 @@ func TestOptionEffects(t *testing.T) {
 		t.Error("an option whose effect contradicts its kind was answered")
 	}
 }
+
+// TestUnknownEffect: an option whose effect is none of the three cannot be answered.
+func TestUnknownEffect(t *testing.T) {
+	req := parse(t, `{"requestId":"n:r","type":"permission","revision":1,"status":"pending","permission":{"options":[
+	 {"optionId":"x","name":"X","kind":"allow_once","effect":"send_twice"}]}}`)
+	if err := CheckAnswer(req, parse(t, `{"revision":1,"outcome":"selected","optionId":"x"}`)); err == nil {
+		t.Fatal("an unknown effect was answered")
+	}
+}
