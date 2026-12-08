@@ -1,0 +1,148 @@
+{
+  "description": "An answer whose content holds a value of no answer type (an object) is invalid: it is ignored and the request is incomplete.",
+  "spec": [
+    "§3.2",
+    "§9.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r1",
+        "type": "question",
+        "revision": 1,
+        "status": "pending",
+        "question": {
+          "message": "A few questions",
+          "mode": "form",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Proceed?",
+              "options": [
+                {
+                  "label": "Yes"
+                },
+                {
+                  "label": "No"
+                }
+              ]
+            },
+            {
+              "id": "q2",
+              "question": "Which files?",
+              "options": [
+                {
+                  "label": "a.txt"
+                },
+                {
+                  "label": "b.txt"
+                }
+              ],
+              "multiSelect": true
+            },
+            {
+              "id": "q3",
+              "question": "Anything else?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r1",
+        "status": "answered",
+        "answeredBy": "user",
+        "answer": {
+          "revision": 1,
+          "action": "accept",
+          "content": {
+            "q1": {
+              "label": "Yes"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "request": {
+          "n:r1": {
+            "requestId": "n:r1",
+            "type": "question",
+            "revision": 1,
+            "status": "answered",
+            "question": {
+              "message": "A few questions",
+              "mode": "form",
+              "questions": [
+                {
+                  "id": "q1",
+                  "question": "Proceed?",
+                  "options": [
+                    {
+                      "label": "Yes"
+                    },
+                    {
+                      "label": "No"
+                    }
+                  ]
+                },
+                {
+                  "id": "q2",
+                  "question": "Which files?",
+                  "options": [
+                    {
+                      "label": "a.txt"
+                    },
+                    {
+                      "label": "b.txt"
+                    }
+                  ],
+                  "multiSelect": true
+                },
+                {
+                  "id": "q3",
+                  "question": "Anything else?"
+                }
+              ]
+            },
+            "answeredBy": "user",
+            "incomplete": true,
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "invalid",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r1"
+          }
+        ]
+      }
+    ],
+    "schemaInvalidEntries": [
+      2
+    ]
+  }
+}

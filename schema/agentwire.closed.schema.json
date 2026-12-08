@@ -267,7 +267,34 @@
           ]
         },
         "content": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "description": "By question id or form property: a string, number or boolean, or strings for a multi-select (§9.2)."
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Free text the user adds beside a question's answer, by question id (§9.2)."
         }
       },
       "required": [

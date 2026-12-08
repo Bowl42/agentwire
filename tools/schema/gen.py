@@ -149,7 +149,12 @@ defs["QuestionRequest"] = obj({"message": S, "mode": enum("form", "url"),
 defs["Answer"] = obj({"revision": U, "inputDigest": ref("Digest"), "acknowledged": B, "actionId": S,
                       "outcome": enum("selected", "cancelled", closed=True), "optionId": S, "message": S, "updatedInput": J,
                       "rules": arr(ref("Rule")), "interrupt": B, "action": enum("accept", "decline", "cancel"),
-                      "content": {"type": "object"}}, ["revision"])
+                      "content": {"type": "object", "additionalProperties": {"anyOf": [
+                          {"type": "string"}, {"type": "number"}, {"type": "boolean"}, {"type": "array", "items": {"type": "string"}}]},
+                          "description": "By question id or form property: a string, number or boolean, or strings for a multi-select (§9.2)."},
+                      "notes": {"type": "object", "additionalProperties": {"type": "string"},
+                                "description": "Free text the user adds beside a question's answer, by question id (§9.2)."}},
+                     ["revision"])
 defs["PlanEntry"] = obj({"id": ref("Id"), "content": S, "priority": enum("high", "medium", "low"),
                          "status": enum("pending", "in_progress", "completed"), "activeForm": S}, ["content", "status"])
 defs["PlanEntryPatch"] = obj({"id": ref("Id"), "content": S, "priority": enum("high", "medium", "low"),

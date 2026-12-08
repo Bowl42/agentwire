@@ -1163,9 +1163,20 @@ answer not to be shown or stored in clear (Codex `isSecret`). ACP form mode
 is for non-sensitive data, so an ACP encoder never sends a secret question
 as a form.
 
+The `label`s of one question's options are distinct, so an answer names one
+option. A question takes free text when `allowOther` is true, and when it
+has no options: it is then a free-text question.
+
 The answer is `{action: accept | decline | cancel, content?: {name:
-value}}`: `v1:CreateElicitationResponse`, `v1:ElicitationAcceptAction`. For
-`questions`, `content` is keyed by question `id`.
+value}, notes?: {id: string}}`: `v1:CreateElicitationResponse`,
+`v1:ElicitationAcceptAction`, and `notes` an extension.
+
+- For `questions`, `content` is keyed by question `id`. A single-choice or free-text question takes a string, a `multiSelect` one a list of distinct strings. Each string is an option's `label`, or free text where the question takes it. A question the answer leaves out is unanswered.
+- For a form (`schema` without `questions`), `content` is keyed by property name, each value of its property's type: a string, number, integer or boolean, or a list of strings for a multi-select.
+- `notes` is free text the user adds beside a question's answer, keyed by question `id`: a choice and a remark on it, which `content` alone cannot hold. It goes only with `accept`, and only for questions the answer answers.
+
+`content` and `notes` go only with `accept`. An encoder whose agent has no
+place for a note rejects an answer that has one (§18).
 
 ### 9.3 Answer binding and progress
 

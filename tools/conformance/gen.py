@@ -700,6 +700,32 @@ vec("redacted-display-field",
         {"sessionUpdate": "tool_call_update", "toolCallId": "n:c1", "omitted": [red("title")]},
         result(), step("n:s2", "n:t1", status="completed", inputs=[href("toolCall", "n:c1")], output=[])),
     {"projection": complete(user_msg("Read a"), asst(TOOL_CALL_PART), TOOL_MSG)})
+# Questions and their answers (§9.2).
+questions = {"message": "A few questions", "mode": "form", "questions": [
+    {"id": "q1", "question": "Proceed?", "options": [{"label": "Yes"}, {"label": "No"}]},
+    {"id": "q2", "question": "Which files?", "options": [{"label": "a.txt"}, {"label": "b.txt"}], "multiSelect": True},
+    {"id": "q3", "question": "Anything else?"}]}
+def asked(rid="n:r1"):
+    return {"sessionUpdate": "request_update", "requestId": rid, "type": "question", "revision": 1, "status": "pending",
+            "question": questions}
+good_answer = {"revision": 1, "action": "accept", "content": {"q1": "Yes", "q2": ["a.txt", "b.txt"], "q3": "Use tabs"},
+               "notes": {"q1": "but only after the tests pass"}}
+vec("question-answer-typed",
+    "A question answer holds a string for a single choice or free text, a list of strings for a multi-select, and a note beside a choice.",
+    ["§9.2"],
+    [header()] + entries(asked(),
+        {"sessionUpdate": "request_update", "requestId": "n:r1", "status": "answered", "answeredBy": "user", "answer": good_answer}),
+    {"state": {"entities": {"request": {"n:r1": {"requestId": "n:r1", "type": "question", "revision": 1, "status": "answered",
+        "question": questions, "answer": good_answer, "answeredBy": "user"}}}}})
+vec("question-answer-value-of-no-type",
+    "An answer whose content holds a value of no answer type (an object) is invalid: it is ignored and the request is incomplete.",
+    ["§3.2", "§9.2"],
+    [header()] + entries(asked(),
+        {"sessionUpdate": "request_update", "requestId": "n:r1", "status": "answered", "answeredBy": "user",
+         "answer": {"revision": 1, "action": "accept", "content": {"q1": {"label": "Yes"}}}}),
+    {"state": {"entities": {"request": {"n:r1": {"requestId": "n:r1", "type": "question", "revision": 1, "status": "answered",
+        "question": questions, "answeredBy": "user", "incomplete": True}}}},
+     "losses": [{"kind": "invalid", "refs": [ref("request", "n:r1")]}], "schemaInvalidEntries": [2]})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",

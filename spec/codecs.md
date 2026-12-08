@@ -227,7 +227,7 @@ Extensibility) and is reported `approximated`.
 | `usage_update` without both `used` and `size` | not sent |
 | `cost` | JSON number |
 | `retracted` | not expressible in v1; `_meta`, reported |
-| Request revisions, `rules`, `message`, `updatedInput`, `answeredBy` | `_meta`; a new revision of a pending request is sent as a new `session/request_permission` after the earlier one is withdrawn by cancelling it |
+| Request revisions, `rules`, `message`, `updatedInput`, an answer's `notes`, `answeredBy` | `_meta`; a new revision of a pending request is sent as a new `session/request_permission` after the earlier one is withdrawn by cancelling it |
 | `questions` | form `requestedSchema`, list in `_meta`; `secret` questions not sent |
 | agent-owned Terminal | `command.output` as text content; `terminal_update` in `_meta` |
 | content entries | `part` with `meta` → the ACP block with `uri` / `annotations` from `meta`; `resource_link` → a `resource_link` block (its `expansion` is not sent) |
@@ -432,7 +432,7 @@ From the input and output types of `sdk-tools.d.ts`. `rawOutput` is
 | `cancel` `turn` | `control_request` `interrupt` |
 | `cancel` `queued` | `interrupt` with `cancel_queued: true`. The response's `cancelled` uuids become `withdrawn` |
 | `answer` (permission) | `control_response` with a `PermissionResult`: allow → `{behavior: "allow", updatedInput, updatedPermissions: rules}`; deny → `{behavior: "deny", message, interrupt}`. Only for a request pending on this process, matching `revision` and `inputDigest` |
-| `answer` (`AskUserQuestion`) | allow with `updatedInput: {questions, answers}` |
+| `answer` (`AskUserQuestion`) | allow with `updatedInput: {questions, answers}`; how a multi-select's labels are written into `answers` is **unconfirmed**. An answer with `notes` is rejected: no native place for a note is confirmed |
 | `answer` (elicitation) | MCP `ElicitResult` (`action`, `content`) |
 | `configure` model / mode | `control_request` `set_model` / `set_permission_mode` |
 | `configure` effort | rejected on a running process: the host restarts it with `--effort`. `set_max_thinking_tokens` takes tokens, not a level. **Unconfirmed** that no effort control exists |
@@ -655,7 +655,7 @@ against Codex 0.172.0 on the fixture `conformance/codecs/codex/turn-approval-ste
 | | `proposedExecpolicyAmendment` and `proposedNetworkPolicyAmendments` → an `allow_always` option with that rule |
 | `item/fileChange/requestApproval` (`:1775`) | `type: permission`, `subject` the tool call, `reason`, `paths` = `[grantRoot]` |
 | `item/permissions/requestApproval` (`permissions.rs:846`) | `type: permission`, `subject` `permissions`. The answer's granted profile and `scope` (`turn` / `session`) → answer `rules` |
-| `item/tool/requestUserInput` (`:1977`) | `type: question`, `questions` (`id`, `header`, `question`, `options`, `allowOther` = `isOther`, `secret` = `isSecret`). Answer `{answers: {id: {answers}}}` |
+| `item/tool/requestUserInput` (`:1977`) | `type: question`, `questions` (`id`, `header`, `question`, `options`, `allowOther` = `isOther`, `secret` = `isSecret`). Answer `{answers: {id: {answers}}}`: Codex's list holds one string for a single-choice or free-text question, which `content` gives as that string, and the choices of a `multiSelect` one. An answer with `notes` is rejected: Codex has no place for a note |
 | `mcpServer/elicitation/request` (`mcp.rs:448`) | `type: question`, form or url as in ACP. Codex's own modes (`openai/form`, `openai/userVerification`) in `extra` (**unconfirmed** shapes) |
 | `item/tool/call` (`:1807`) | to the host (§1.1). The call is a tool call item already |
 
@@ -899,7 +899,7 @@ Other actions:
 | model | `set_model` |
 | effort | `set_thinking_level` |
 | compact | `compact` (`customInstructions` = `instructions`) |
-| answer a question | `extension_ui_response` (`value`, `confirmed` or `cancelled`) |
+| answer a question | `extension_ui_response` (`value`, `confirmed` or `cancelled`). An answer with `notes` is rejected: pi has no place for a note |
 
 ### 5.5 Session file
 

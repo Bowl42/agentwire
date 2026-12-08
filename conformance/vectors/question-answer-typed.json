@@ -1,0 +1,154 @@
+{
+  "description": "A question answer holds a string for a single choice or free text, a list of strings for a multi-select, and a note beside a choice.",
+  "spec": [
+    "§9.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r1",
+        "type": "question",
+        "revision": 1,
+        "status": "pending",
+        "question": {
+          "message": "A few questions",
+          "mode": "form",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Proceed?",
+              "options": [
+                {
+                  "label": "Yes"
+                },
+                {
+                  "label": "No"
+                }
+              ]
+            },
+            {
+              "id": "q2",
+              "question": "Which files?",
+              "options": [
+                {
+                  "label": "a.txt"
+                },
+                {
+                  "label": "b.txt"
+                }
+              ],
+              "multiSelect": true
+            },
+            {
+              "id": "q3",
+              "question": "Anything else?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r1",
+        "status": "answered",
+        "answeredBy": "user",
+        "answer": {
+          "revision": 1,
+          "action": "accept",
+          "content": {
+            "q1": "Yes",
+            "q2": [
+              "a.txt",
+              "b.txt"
+            ],
+            "q3": "Use tabs"
+          },
+          "notes": {
+            "q1": "but only after the tests pass"
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "request": {
+          "n:r1": {
+            "requestId": "n:r1",
+            "type": "question",
+            "revision": 1,
+            "status": "answered",
+            "question": {
+              "message": "A few questions",
+              "mode": "form",
+              "questions": [
+                {
+                  "id": "q1",
+                  "question": "Proceed?",
+                  "options": [
+                    {
+                      "label": "Yes"
+                    },
+                    {
+                      "label": "No"
+                    }
+                  ]
+                },
+                {
+                  "id": "q2",
+                  "question": "Which files?",
+                  "options": [
+                    {
+                      "label": "a.txt"
+                    },
+                    {
+                      "label": "b.txt"
+                    }
+                  ],
+                  "multiSelect": true
+                },
+                {
+                  "id": "q3",
+                  "question": "Anything else?"
+                }
+              ]
+            },
+            "answer": {
+              "revision": 1,
+              "action": "accept",
+              "content": {
+                "q1": "Yes",
+                "q2": [
+                  "a.txt",
+                  "b.txt"
+                ],
+                "q3": "Use tabs"
+              },
+              "notes": {
+                "q1": "but only after the tests pass"
+              }
+            },
+            "answeredBy": "user",
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}
