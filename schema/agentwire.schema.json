@@ -4113,6 +4113,17 @@
           "$ref": "#/$defs/Id",
           "x-agentwire-class": "link"
         },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "running",
+            "exited",
+            "cancelled",
+            "interrupted"
+          ],
+          "x-agentwire-class": "patchable"
+        },
         "native": {
           "$ref": "#/$defs/Native",
           "x-agentwire-class": "set-once"
@@ -4189,6 +4200,16 @@
         },
         "toolCallId": {
           "$ref": "#/$defs/Id"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 255,
+          "examples": [
+            "running",
+            "exited",
+            "cancelled",
+            "interrupted"
+          ]
         },
         "native": {
           "$ref": "#/$defs/Native"

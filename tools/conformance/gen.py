@@ -894,6 +894,19 @@ vec("history-model-and-stopped",
         dict(asst(text("Once upon")), extra={"agentwire": {"model": "model-a", "stopped": True}}),
         user_msg("Go on"),
         dict(asst(text("a time")), extra={"agentwire": {"model": "model-b"}}))})
+# A terminal's end, where it has no exit status (§8).
+vec("terminal-status",
+    "A background terminal cancelled, and one whose end is unknown, close without an exit status: later output is late.",
+    ["§8"],
+    [header()] + entries(
+        {"sessionUpdate": "terminal_update", "terminalId": "n:x1", "command": "serve", "status": "running"},
+        {"sessionUpdate": "terminal_update", "terminalId": "n:x1", "status": "cancelled"},
+        {"sessionUpdate": "terminal_output_chunk", "terminalId": "n:x1", "data": "late"},
+        {"sessionUpdate": "terminal_update", "terminalId": "n:x2", "command": "watch", "status": "interrupted"}),
+    {"state": {"entities": {"terminal": {
+        "n:x1": {"terminalId": "n:x1", "command": "serve", "status": "cancelled"},
+        "n:x2": {"terminalId": "n:x2", "command": "watch", "status": "interrupted"}}}},
+     "losses": [{"kind": "late_chunk", "refs": [ref("terminal", "n:x1")]}]})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",

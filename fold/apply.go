@@ -521,7 +521,8 @@ func closed(kind string, e obj) bool {
 		return ok && s != "in_progress"
 	case "terminal":
 		_, ok := e["exitStatus"]
-		return ok
+		s := str(e["status"])
+		return ok || s == "exited" || s == "cancelled" || s == "interrupted"
 	}
 	return false
 }

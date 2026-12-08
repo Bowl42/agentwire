@@ -226,7 +226,8 @@ kind("toolCall", "toolCallId", [
     ("startedAt", ref("Time"), "once"), ("endedAt", ref("Time"), "once"), ("durationMs", U, "once")])
 kind("terminal", "terminalId", [
     ("terminalId", ref("Id"), "id"), ("command", S, "once"), ("cwd", S, "once"), ("output", S, "patch"),
-    ("exitStatus", obj({"exitCode": I, "signal": S}), "once"), ("toolCallId", ref("Id"), "link")])
+    ("exitStatus", obj({"exitCode": I, "signal": S}), "once"), ("toolCallId", ref("Id"), "link"),
+    ("status", enum("running", "exited", "cancelled", "interrupted"), "patch")])
 kind("request", "requestId", [
     ("requestId", ref("Id"), "id"), ("type", enum("permission", "question", closed=True), "once"),
     ("revision", U, "patch"), ("status", enum("pending", "submitted", "answered", "cancelled", "expired"), "patch"),

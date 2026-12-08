@@ -1,0 +1,83 @@
+{
+  "description": "A background terminal cancelled, and one whose end is unknown, close without an exit status: later output is late.",
+  "spec": [
+    "§8"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "terminal_update",
+        "terminalId": "n:x1",
+        "command": "serve",
+        "status": "running"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "terminal_update",
+        "terminalId": "n:x1",
+        "status": "cancelled"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "terminal_output_chunk",
+        "terminalId": "n:x1",
+        "data": "late"
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "terminal_update",
+        "terminalId": "n:x2",
+        "command": "watch",
+        "status": "interrupted"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "terminal": {
+          "n:x1": {
+            "terminalId": "n:x1",
+            "command": "serve",
+            "status": "cancelled",
+            "createdSeq": "1"
+          },
+          "n:x2": {
+            "terminalId": "n:x2",
+            "command": "watch",
+            "status": "interrupted",
+            "createdSeq": "4"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "late_chunk",
+        "refs": [
+          {
+            "kind": "terminal",
+            "id": "n:x1"
+          }
+        ]
+      }
+    ]
+  }
+}

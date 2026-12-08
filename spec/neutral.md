@@ -1043,6 +1043,7 @@ that started it.
 | `command`, `cwd` | set-once | string? |
 | `output` | chunked, replaceable | string? (UTF-8; invalid bytes replaced by U+FFFD; display) |
 | `exitStatus` | set-once | {exitCode?: int, signal?}? (present once exited) |
+| `status` | patchable | `running \| exited \| cancelled \| interrupted`, open? |
 | `toolCallId` | set-once | string? |
 
 ACP: `v2:TerminalUpdate`, `v2:TerminalOutputChunk` (agent-owned terminals,
@@ -1053,6 +1054,12 @@ output as base64 bytes). In v1, terminals belong to the client:
 
 A command that completes within its call needs no terminal.
 
+`status` says how a terminal ended where `exitStatus` cannot: `cancelled`,
+stopped at a request, as the agent reports it (§5.3); `interrupted`, its
+end unknown and not to be reported, as a tool call's (§7.2), so it is never
+restarted automatically. `exited` goes with `exitStatus`. A terminal with an
+`exitStatus` or a final `status` takes no more output: later chunks are
+late (§3.3).
 
 ### 8.1 Watches
 
