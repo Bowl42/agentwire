@@ -552,8 +552,11 @@ func (f *Folder) chunk(kind, idField, field string, u obj, seq string, valid boo
 		return
 	}
 	// A chunk that grows the entity by a known amount settles by it; any other change measures it whole.
-	whole, grown := true, 0
+	whole, grown, unchanged := true, 0, false
 	defer func() {
+		if unchanged && !created {
+			return // rejected whole, or nothing to do: the entity is as it was (§3.2)
+		}
 		if whole || created {
 			f.settle(r, e, created)
 		} else {
@@ -562,11 +565,11 @@ func (f *Folder) chunk(kind, idField, field string, u obj, seq string, valid boo
 	}()
 	if closed(kind, e) {
 		f.loss("late_chunk", r)
-		whole = false // unchanged
+		unchanged = true
 		return
 	}
 	if omittedField(e, field) {
-		whole = false // already over its bound and reported (§20.2); unchanged
+		unchanged = true // already over its bound and reported (§20.2)
 		return
 	}
 	raw, had := e[field]
@@ -599,6 +602,7 @@ func (f *Folder) chunk(kind, idField, field string, u obj, seq string, valid boo
 	}
 	if !valid && !schema.ValidValue("Chunk", obj{"delta": u["delta"]}) || len(items) == 0 {
 		f.loss("invalid", r)
+		unchanged = true
 		return
 	}
 	last, _ := items[len(items)-1].(obj)
@@ -616,6 +620,7 @@ func (f *Folder) chunk(kind, idField, field string, u obj, seq string, valid boo
 	f.forget(r, field)
 	if last["kind"] != "part" || p == nil || !applyDelta(p, d) {
 		f.loss("invalid", r)
+		unchanged = true // applyDelta refuses before changing anything
 		return
 	}
 	if f.contentOver(items) {
@@ -701,7 +706,9 @@ func (f *Folder) toolChunk(u obj, seq string, valid bool) {
 	}
 	if closed("toolCall", e) {
 		f.loss("late_chunk", r)
-		f.settleBy(r, e, created, 0)
+		if created {
+			f.settle(r, e, created)
+		}
 		return
 	}
 	raw, had := e["content"]
@@ -746,7 +753,9 @@ func (f *Folder) terminalChunk(u obj, seq string, valid bool) {
 	}
 	if closed("terminal", e) {
 		f.loss("late_chunk", r)
-		f.settleBy(r, e, created, 0)
+		if created {
+			f.settle(r, e, created)
+		}
 		return
 	}
 	data := str(u["data"])

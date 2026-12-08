@@ -357,3 +357,55 @@ func TestCheckpointHeadInItsOwnPart(t *testing.T) {
 		}
 	}
 }
+
+// TestAppliedChangeOfNoSizeIsAChange: a tool-content chunk past the item bound changes only the count in
+// its cut record, which may keep its length; it is still applied, so the time moves and Changed names it.
+func TestAppliedChangeOfNoSizeIsAChange(t *testing.T) {
+	lim := validate.Defaults()
+	lim.ToolContentItems = 2
+	f, err := New(json.RawMessage(apiHeader), lim)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.WatchChanges()
+	f.Feed(json.RawMessage(`{"seq":"1","update":{"sessionUpdate":"tool_call_update","toolCallId":"n:c","status":"in_progress"}}`))
+	for i := 2; i <= 7; i++ {
+		f.Changed()
+		f.Feed(json.RawMessage(fmt.Sprintf(`{"seq":"%d","at":"2026-12-08T10:00:0%dZ","update":{"sessionUpdate":"tool_call_content_chunk","toolCallId":"n:c","content":{"type":"content","content":{"kind":"part","part":{"type":"text","text":"x"}}}}}`, i, i)))
+		if got := f.ents["toolCall"]["n:c"]["updatedAt"]; got != fmt.Sprintf("2026-12-08T10:00:0%dZ", i) {
+			t.Fatalf("chunk %d: updatedAt %v", i, got)
+		}
+		if got := f.Changed(); len(got) != 1 {
+			t.Fatalf("chunk %d: changed %v", i, got)
+		}
+	}
+	if err := checkSizes(f); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// TestInvalidChunkLeavesUpdatedAt: a delta with nothing to continue is rejected and changes nothing.
+func TestInvalidChunkLeavesUpdatedAt(t *testing.T) {
+	log := []json.RawMessage{json.RawMessage(apiHeader),
+		json.RawMessage(`{"seq":"1","at":"2026-12-08T10:00:00Z","update":{"sessionUpdate":"agent_message","messageId":"n:m","content":[]}}`),
+		json.RawMessage(`{"seq":"2","at":"2026-12-08T10:05:00Z","update":{"sessionUpdate":"agent_message_chunk","messageId":"n:m","delta":{"text":"x"}}}`)}
+	f := folder(t, log, validate.Defaults())
+	if got := f.ents["message"]["n:m"]["updatedAt"]; got != "2026-12-08T10:00:00Z" {
+		t.Fatalf("updatedAt %v after a rejected chunk", got)
+	}
+}
+
+// TestRefusedDeltaLeavesUpdatedAt: a delta its part cannot take (an encrypted delta to text) is rejected
+// and changes nothing.
+func TestRefusedDeltaLeavesUpdatedAt(t *testing.T) {
+	log := []json.RawMessage{json.RawMessage(apiHeader),
+		json.RawMessage(`{"seq":"1","at":"2026-12-08T10:00:00Z","update":{"sessionUpdate":"agent_message","messageId":"n:m","content":[{"kind":"part","part":{"type":"text","text":"a"}}]}}`),
+		json.RawMessage(`{"seq":"2","at":"2026-12-08T10:05:00Z","update":{"sessionUpdate":"agent_message_chunk","messageId":"n:m","delta":{"encrypted":"zz"}}}`)}
+	f := folder(t, log, validate.Defaults())
+	if got := f.ents["message"]["n:m"]["updatedAt"]; got != "2026-12-08T10:00:00Z" {
+		t.Fatalf("updatedAt %v after a refused delta", got)
+	}
+	if len(f.losses) != 1 || f.losses[0].Kind != "invalid" {
+		t.Fatalf("losses %v", f.losses)
+	}
+}
