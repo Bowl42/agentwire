@@ -786,6 +786,13 @@ vec("request-revision-compared-by-value",
         {"sessionUpdate": "request_update", "requestId": "n:r2", "revision": 1, "permission": perm1}),
     {"state": {"entities": {"request": {"n:r2": permission_state(revision=2.0, permission=perm2)}}},
      "losses": [{"kind": "conflict", "refs": [ref("request", "n:r2")]}]})
+vec("request-raise-without-held-revision",
+    "A request created without a revision takes a later revision as a raise: what it asks changes with it, without conflict.",
+    ["§9.3"],
+    [header()] + entries({k: v for k, v in permission_asked().items() if k != "revision"},
+        {"sessionUpdate": "request_update", "requestId": "n:r2", "revision": 2, "permission": perm2}),
+    {"state": {"entities": {"request": {"n:r2": dict({k: v for k, v in permission_state().items() if k != "revision"},
+        revision=2, permission=perm2)}}}})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",
@@ -1199,6 +1206,22 @@ bound_vec("semantic-json-dispatched", {"SemanticJSON": 20}, "A dispatched input 
                                                    "omitted": [omitted_rec("dispatchedInput", big_input)]}}}},
       "losses": [{"kind": "omitted", "refs": [ref("toolCall", "n:c1")]}]}),
     None, spec=("§7", "§20.2", "§20.7"))
+big_perm2 = {"options": [{"optionId": "deny", "name": "D" * 60, "kind": "reject_once"}]}
+other_perm = {"options": [{"optionId": "a", "name": "A" * 60, "kind": "allow_always"}]}
+omit_log = lambda then: [header()] + entries(permission_asked(permission=big_perm2),
+    {"sessionUpdate": "request_update", "requestId": "n:r2", "revision": 1, "permission": then})
+vec("request-omitted-value-refilled",
+    "A permission omitted at the bounds and sent again under the same revision is compared with the omission's digest: the same value is no conflict (still over the bound, it is omitted again).",
+    ["§9.3", "§20.2"], omit_log(big_perm2),
+    {"limits": {"SemanticJSON": 80},
+     "losses": [{"kind": "omitted", "refs": [ref("request", "n:r2")]}, {"kind": "omitted", "refs": [ref("request", "n:r2")]}]})
+vec("request-omitted-value-replaced",
+    "A permission omitted at the bounds and replaced by another under the same revision is a conflict: the request stays incomplete, and no allow option enters.",
+    ["§9.3", "§20.2", "§17"], omit_log(other_perm),
+    {"limits": {"SemanticJSON": 80},
+     "state": {"entities": {"request": {"n:r2": dict({k: v for k, v in permission_state().items() if k != "permission"},
+        incomplete=True, omitted=[omitted_rec("permission", big_perm2)])}}},
+     "losses": [{"kind": "omitted", "refs": [ref("request", "n:r2")]}, {"kind": "conflict", "refs": [ref("request", "n:r2")]}]})
 big_perm = {"title": "t", "options": [{"optionId": "o" * 30, "name": "allow", "kind": "allow_once"}]}
 bound_vec("semantic-json-request", {"SemanticJSON": 40}, "A permission over the semantic bound is omitted and its request incomplete",
     ([{"sessionUpdate": "request_update", "requestId": "n:q1", "type": "permission", "status": "pending", "revision": 1, "permission": big_perm}],

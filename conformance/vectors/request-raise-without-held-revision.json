@@ -1,0 +1,94 @@
+{
+  "description": "A request created without a revision takes a later revision as a raise: what it asks changes with it, without conflict.",
+  "spec": [
+    "§9.3"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "type": "permission",
+        "status": "pending",
+        "toolCallId": "n:c1",
+        "permission": {
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ],
+          "subject": {
+            "type": "tool_call",
+            "toolCallId": "n:c1"
+          }
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "revision": 2,
+        "permission": {
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ],
+          "subject": {
+            "type": "tool_call",
+            "toolCallId": "n:c1"
+          },
+          "reason": "the command writes outside the workspace"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "request": {
+          "n:r2": {
+            "requestId": "n:r2",
+            "type": "permission",
+            "status": "pending",
+            "toolCallId": "n:c1",
+            "permission": {
+              "options": [
+                {
+                  "optionId": "allow",
+                  "name": "Allow",
+                  "kind": "allow_once"
+                }
+              ],
+              "subject": {
+                "type": "tool_call",
+                "toolCallId": "n:c1"
+              },
+              "reason": "the command writes outside the workspace"
+            },
+            "revision": 2,
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": []
+  }
+}

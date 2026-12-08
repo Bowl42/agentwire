@@ -238,13 +238,17 @@ var asked = []string{"permission", "question", "presentedInput", "inputDigest"}
 
 // revised holds a request update to its revision (§9.3): a revision lower than the request's, or a
 // change to a value of what it asks without a higher revision, is a conflict, and the reader keeps what
-// it had. A value the request did not hold yet (never reported, or omitted at the bounds) is not
-// compared. Revisions compare as numbers, by value. It returns the update without the fields it refuses.
+// it had. A value never reported is filled, not compared. A value omitted at the bounds is compared with
+// its omission's digest, and where only part of it was read and no digest kept, it cannot be shown to be
+// what was asked, so it is refused. Revisions compare as numbers, by value; where the request holds none,
+// any revision is a raise. It returns the update without the fields it refuses.
 func (f *Folder) revised(e, u obj, r Ref) obj {
 	next, has := u["revision"]
-	order := 0 // next against the held revision; 0 where either is absent
+	order := 0 // next against the held revision
 	if old, held := e["revision"]; held && has {
 		order, _ = schema.CompareNumbers(next, old)
+	} else if has {
+		order = 1
 	}
 	var refuse []string
 	if order < 0 {
@@ -253,8 +257,14 @@ func (f *Folder) revised(e, u obj, r Ref) obj {
 	if order <= 0 {
 		for _, k := range asked {
 			v, ok := u[k]
-			held, holds := e[k]
-			if ok && holds && !sameJSON(v, held) {
+			if !ok {
+				continue
+			}
+			if held, holds := e[k]; holds {
+				if !sameJSON(v, held) {
+					refuse = append(refuse, k)
+				}
+			} else if rec := omission(e, k); rec != nil && !matchesOmission(v, rec) {
 				refuse = append(refuse, k)
 			}
 		}
@@ -271,6 +281,27 @@ func (f *Folder) revised(e, u obj, r Ref) obj {
 		delete(out, k)
 	}
 	return out
+}
+
+// omission is the record of a field omitted at the bounds (§20.2), or nil.
+func omission(e obj, field string) obj {
+	for _, x := range list(e["omitted"]) {
+		if m, ok := x.(obj); ok && m["field"] == field {
+			return m
+		}
+	}
+	return nil
+}
+
+// matchesOmission reports whether v is the value an omission recorded: its canonical form has the
+// recorded digest. A record without one (only part of the value read) matches nothing.
+func matchesOmission(v any, rec obj) bool {
+	want, ok := rec["sha256"].(string)
+	if !ok {
+		return false
+	}
+	sum, _, err := jcs.Digest(v)
+	return err == nil && hex.EncodeToString(sum[:]) == want
 }
 
 // sameJSON reports whether two values have one canonical form (§3.1).

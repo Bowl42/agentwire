@@ -1204,9 +1204,12 @@ leaves it as it is while they do not: a change of `status`, an answer,
 A reader holds each update to this, comparing revisions as numbers, by
 value. A lower revision, or a change to a value of what is asked that the
 request holds without a higher revision, is a `conflict` (§17): the reader
-keeps what it had and applies the rest of the update. A value the request
-does not hold yet, one not reported before or omitted at the bounds, is
-filled, not changed. A reader does not require a request to begin at
+keeps what it had and applies the rest of the update. A value not reported
+before is filled, not changed. A value omitted at the bounds is compared by
+its omission's digest: another value is a change, and so is any value where
+only part of the omitted one was read and no digest kept, as it cannot be
+shown to be what was asked. Where the request holds no revision, any
+revision is a raise. A reader does not require a request to begin at
 revision 1, as a log may begin after earlier revisions, nor does it flag a
 raise without a change.
 

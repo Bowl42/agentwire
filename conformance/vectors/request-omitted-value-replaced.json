@@ -1,0 +1,104 @@
+{
+  "description": "A permission omitted at the bounds and replaced by another under the same revision is a conflict: the request stays incomplete, and no allow option enters.",
+  "spec": [
+    "§9.3",
+    "§20.2",
+    "§17"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "type": "permission",
+        "revision": 1,
+        "status": "pending",
+        "toolCallId": "n:c1",
+        "permission": {
+          "options": [
+            {
+              "optionId": "deny",
+              "name": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+              "kind": "reject_once"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "revision": 1,
+        "permission": {
+          "options": [
+            {
+              "optionId": "a",
+              "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "kind": "allow_always"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limits": {
+    "SemanticJSON": 80
+  },
+  "expect": {
+    "state": {
+      "entities": {
+        "request": {
+          "n:r2": {
+            "requestId": "n:r2",
+            "type": "permission",
+            "revision": 1,
+            "status": "pending",
+            "toolCallId": "n:c1",
+            "incomplete": true,
+            "omitted": [
+              {
+                "field": "permission",
+                "bytes": 124,
+                "sha256": "ae3179df3e3ea40b322cd0170b1bda2f1ff789c9f4ffc0b7218c01271d14bbb3"
+              }
+            ],
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r2"
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r2"
+          }
+        ]
+      }
+    ]
+  }
+}

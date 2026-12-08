@@ -1,0 +1,78 @@
+{
+  "description": "A permission omitted at the bounds and sent again under the same revision is compared with the omission's digest: the same value is no conflict (still over the bound, it is omitted again).",
+  "spec": [
+    "§9.3",
+    "§20.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "type": "permission",
+        "revision": 1,
+        "status": "pending",
+        "toolCallId": "n:c1",
+        "permission": {
+          "options": [
+            {
+              "optionId": "deny",
+              "name": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+              "kind": "reject_once"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "revision": 1,
+        "permission": {
+          "options": [
+            {
+              "optionId": "deny",
+              "name": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+              "kind": "reject_once"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limits": {
+    "SemanticJSON": 80
+  },
+  "expect": {
+    "losses": [
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r2"
+          }
+        ]
+      },
+      {
+        "kind": "omitted",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r2"
+          }
+        ]
+      }
+    ]
+  }
+}
