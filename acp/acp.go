@@ -841,11 +841,16 @@ func (d *decoder) answer(r *agentReq, m obj) error {
 	}
 	res := o(m["result"])
 	a := obj{"revision": 1, "acknowledged": false}
-	if meta := o(res["_meta"]); meta["agentwire"] != nil {
-		// What our encoder carried for the answer comes back to it; the rest of _meta stays a leftover.
-		for _, k := range answerOnly {
-			if v, ok := o(meta["agentwire"])[k]; ok {
+	if meta := o(res["_meta"]); o(meta["agentwire"]) != nil {
+		// What our encoder carried for the answer comes back to it; everything else in _meta, unknown
+		// members of _meta.agentwire included, stays a leftover.
+		mine := o(meta["agentwire"])
+		left := obj{}
+		for k, v := range mine {
+			if isAnswerOnly(k) {
 				a[k] = v
+			} else {
+				left[k] = v
 			}
 		}
 		rest := obj{}
@@ -853,6 +858,9 @@ func (d *decoder) answer(r *agentReq, m obj) error {
 			if k != "agentwire" {
 				rest[k] = v
 			}
+		}
+		if len(left) > 0 {
+			rest["agentwire"] = left
 		}
 		res = copyWithout(res, "_meta")
 		if len(rest) > 0 {
@@ -1470,6 +1478,15 @@ func (e *encoder) request(u obj) error {
 // answerOnly are an answer's fields ACP has no place for, carried in the result's _meta.agentwire
 // (codecs.md §2).
 var answerOnly = []string{"message", "updatedInput", "rules", "interrupt", "notes"}
+
+func isAnswerOnly(k string) bool {
+	for _, x := range answerOnly {
+		if x == k {
+			return true
+		}
+	}
+	return false
+}
 
 func answerMeta(a obj) obj {
 	out := obj{}

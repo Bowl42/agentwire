@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -58,5 +59,27 @@ func TestAnswerFieldsTravelInMeta(t *testing.T) {
 	}
 	if ex, ok := a["update"].(map[string]any)["extra"]; ok {
 		t.Fatalf("the note was also kept as a leftover: %v", ex)
+	}
+}
+
+// TestUnknownAgentwireMetaKept: members of _meta.agentwire the decoder does not read stay a leftover.
+func TestUnknownAgentwireMetaKept(t *testing.T) {
+	in := []Message{
+		{From: "agent", Message: json.RawMessage(`{"jsonrpc":"2.0","id":"e-1","method":"elicitation/create","params":{"sessionId":"s1","mode":"form","message":"m","requestedSchema":{"type":"object","properties":{"q":{"type":"string"}}}}}`)},
+		{From: "client", Message: json.RawMessage(`{"jsonrpc":"2.0","id":"e-1","result":{"action":"accept","content":{"q":"a"},"_meta":{"agentwire":{"notes":{"q":"n"},"future":1},"other":2}}}`)},
+	}
+	log, err := Codec{}.Decode(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := entryOf(t, log, func(u map[string]any) bool { return u["answer"] != nil })
+	if a == nil {
+		t.Fatal("no answer")
+	}
+	b, _ := json.Marshal(a)
+	for _, want := range []string{`"future":1`, `"other":2`, `"notes":{"q":"n"}`} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("%s lost: %s", want, b)
+		}
 	}
 }

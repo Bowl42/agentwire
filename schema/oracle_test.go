@@ -339,8 +339,8 @@ func TestValidatesWithoutAllocating(t *testing.T) {
 	}
 	var entries []any
 	for _, v := range corpus(t) {
-		if m, ok := v.(map[string]any); ok && m["update"] != nil && m["seq"] != nil && MustOpenDef("Entry").Valid(v) {
-			entries = append(entries, v) // vectors also hold entries invalid on purpose
+		if m, ok := v.(map[string]any); ok && m["update"] != nil && m["seq"] != nil {
+			entries = append(entries, v) // vectors also hold entries invalid on purpose: Valid reads both
 		}
 	}
 	if len(entries) < 100 {
@@ -350,8 +350,8 @@ func TestValidatesWithoutAllocating(t *testing.T) {
 	allocs := testing.AllocsPerRun(10, func() {
 		for _, e := range entries {
 			closed.Valid(e)
-			if open.Check(e) != nil { // a valid value is checked without allocating too
-				t.Fatal("an entry of the suite is not valid")
+			if open.Valid(e) && open.Check(e) != nil { // a valid value is checked without allocating too
+				t.Fatal("Check refuses what Valid accepts")
 			}
 		}
 	})
