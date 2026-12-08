@@ -1,0 +1,177 @@
+{
+  "description": "A request's revision never goes back: a lower one is a conflict, and the reader keeps the revision it had.",
+  "spec": [
+    "§9.3",
+    "§17"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r1",
+        "type": "question",
+        "revision": 1,
+        "status": "pending",
+        "question": {
+          "message": "A few questions",
+          "mode": "form",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Proceed?",
+              "options": [
+                {
+                  "label": "Yes"
+                },
+                {
+                  "label": "No"
+                }
+              ]
+            },
+            {
+              "id": "q2",
+              "question": "Which files?",
+              "options": [
+                {
+                  "label": "a.txt"
+                },
+                {
+                  "label": "b.txt"
+                }
+              ],
+              "multiSelect": true
+            },
+            {
+              "id": "q3",
+              "question": "Anything else?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r1",
+        "revision": 2,
+        "question": {
+          "message": "A few questions, reworded",
+          "mode": "form",
+          "questions": [
+            {
+              "id": "q1",
+              "question": "Proceed?",
+              "options": [
+                {
+                  "label": "Yes"
+                },
+                {
+                  "label": "No"
+                }
+              ]
+            },
+            {
+              "id": "q2",
+              "question": "Which files?",
+              "options": [
+                {
+                  "label": "a.txt"
+                },
+                {
+                  "label": "b.txt"
+                }
+              ],
+              "multiSelect": true
+            },
+            {
+              "id": "q3",
+              "question": "Anything else?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r1",
+        "revision": 1,
+        "status": "cancelled"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "request": {
+          "n:r1": {
+            "requestId": "n:r1",
+            "type": "question",
+            "revision": 2,
+            "status": "cancelled",
+            "question": {
+              "message": "A few questions, reworded",
+              "mode": "form",
+              "questions": [
+                {
+                  "id": "q1",
+                  "question": "Proceed?",
+                  "options": [
+                    {
+                      "label": "Yes"
+                    },
+                    {
+                      "label": "No"
+                    }
+                  ]
+                },
+                {
+                  "id": "q2",
+                  "question": "Which files?",
+                  "options": [
+                    {
+                      "label": "a.txt"
+                    },
+                    {
+                      "label": "b.txt"
+                    }
+                  ],
+                  "multiSelect": true
+                },
+                {
+                  "id": "q3",
+                  "question": "Anything else?"
+                }
+              ]
+            },
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r1"
+          }
+        ]
+      }
+    ]
+  }
+}

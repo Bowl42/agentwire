@@ -1063,7 +1063,7 @@ progress. Extension: in ACP, `session/request_permission` and
 |---|---|---|---|
 | `requestId` | identity | string | Persistent (§2.2), derived; the transport id is `native.correlation` |
 | `type` | identity | `permission \| question` | |
-| `revision` | patchable | int | 1 at creation. Raised whenever the agent changes the subject, options, schema or the tool call's input it asks about |
+| `revision` | patchable | int | 1 at creation. Raised whenever what the request asks changes, and only then (§9.3) |
 | `status` | patchable | `pending \| submitted \| answered \| cancelled \| expired`, open | §9.3 |
 | `toolCallId` | identity | string? | |
 | `permission`, `question` | patchable (with `revision`) | Permission? / Question? | |
@@ -1188,7 +1188,17 @@ client must answer again.
 
 The revision is the binding. The agent raises it whenever what it asks
 about changes, and applies an answer only to the revision pending on its
-side, to the input it holds. `inputDigest` is a check beside the revision,
+side, to the input it holds.
+
+**Revisions.** A request is created at revision 1. What it asks is its
+`permission` (subject, options, rules, title, description), its `question`
+(message, mode, schema, url, questions), its `presentedInput`, and the input
+its `inputDigest` names. The revision rises whenever any of these changes,
+and stays as it is while they do not: a change of `status`, an answer,
+`answeredBy` or an acknowledgement leaves it unchanged. It never goes back.
+An update that changes what is asked without raising the revision, or that
+lowers it, is a `conflict` (§17): the reader keeps what it had, and applies
+the rest of the update. `inputDigest` is a check beside the revision,
 to catch an input that changed under an unchanged revision. It is computed
 on canonical JSON, which writes each number as its nearest double (§3.1):
 inputs that differ only in numbers no double holds exactly (integers beyond

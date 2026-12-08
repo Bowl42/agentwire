@@ -726,6 +726,35 @@ vec("question-answer-value-of-no-type",
     {"state": {"entities": {"request": {"n:r1": {"requestId": "n:r1", "type": "question", "revision": 1, "status": "answered",
         "question": questions, "answeredBy": "user", "incomplete": True}}}},
      "losses": [{"kind": "invalid", "refs": [ref("request", "n:r1")]}], "schemaInvalidEntries": [2]})
+# Revisions (§9.3): raised whenever what is asked changes, and only then.
+reworded = dict(questions, message="A few questions, reworded")
+def request_state(**k):
+    st = {"requestId": "n:r1", "type": "question", "revision": 1, "status": "pending", "question": questions}
+    st.update(k)
+    return st
+vec("request-revision-raised",
+    "What a request asks changes under a raised revision, and its status changes under an unchanged one: both apply.",
+    ["§9", "§9.3"],
+    [header()] + entries(asked(),
+        {"sessionUpdate": "request_update", "requestId": "n:r1", "revision": 2, "question": reworded},
+        {"sessionUpdate": "request_update", "requestId": "n:r1", "revision": 2, "status": "expired"}),
+    {"state": {"entities": {"request": {"n:r1": request_state(revision=2, question=reworded, status="expired")}}}})
+vec("request-changed-without-revision",
+    "What a request asks changes without its revision rising: a conflict, and the reader keeps what was asked.",
+    ["§9.3", "§17"],
+    [header()] + entries(asked(),
+        {"sessionUpdate": "request_update", "requestId": "n:r1", "revision": 1, "question": reworded},
+        {"sessionUpdate": "request_update", "requestId": "n:r1", "question": reworded}),
+    {"state": {"entities": {"request": {"n:r1": request_state()}}},
+     "losses": [{"kind": "conflict", "refs": [ref("request", "n:r1")]}, {"kind": "conflict", "refs": [ref("request", "n:r1")]}]})
+vec("request-revision-lowered",
+    "A request's revision never goes back: a lower one is a conflict, and the reader keeps the revision it had.",
+    ["§9.3", "§17"],
+    [header()] + entries(asked(),
+        {"sessionUpdate": "request_update", "requestId": "n:r1", "revision": 2, "question": reworded},
+        {"sessionUpdate": "request_update", "requestId": "n:r1", "revision": 1, "status": "cancelled"}),
+    {"state": {"entities": {"request": {"n:r1": request_state(revision=2, question=reworded, status="cancelled")}}},
+     "losses": [{"kind": "conflict", "refs": [ref("request", "n:r1")]}]})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",

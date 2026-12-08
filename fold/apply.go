@@ -226,8 +226,65 @@ func (f *Folder) upsert(kind, idField, patch string, u obj, seq string, valid bo
 	if e == nil {
 		return
 	}
+	if kind == "request" && !created {
+		u = f.revised(e, u, r)
+	}
 	f.patch(kind, patch, e, u, r, created, valid)
 	f.settle(r, e, created)
+}
+
+// asked are a request's fields that say what it asks: changing one raises its revision (§9.3).
+var asked = []string{"permission", "question", "presentedInput", "inputDigest"}
+
+// revised holds a request update to its revision (§9.3): a revision lower than the request's, or a
+// change to what it asks without a higher revision, is a conflict, and the reader keeps what it had.
+// It returns the update without the fields it refuses.
+func (f *Folder) revised(e, u obj, r Ref) obj {
+	old, _ := uintOf(e["revision"])
+	next, has := uintOf(u["revision"])
+	if !has {
+		next = old
+	}
+	var refuse []string
+	if has && next < old {
+		refuse = append(refuse, "revision")
+		next = old
+	}
+	if next <= old {
+		for _, k := range asked {
+			if v, ok := u[k]; ok && !omittedField(e, k) && !sameJSON(v, e[k]) { // an omitted value cannot be compared
+				refuse = append(refuse, k)
+			}
+		}
+	}
+	if len(refuse) == 0 {
+		return u
+	}
+	f.loss("conflict", r)
+	out := make(obj, len(u))
+	for k, v := range u {
+		out[k] = v
+	}
+	for _, k := range refuse {
+		delete(out, k)
+	}
+	return out
+}
+
+func uintOf(v any) (uint64, bool) {
+	n, ok := v.(json.Number)
+	if !ok {
+		return 0, false
+	}
+	x, err := strconv.ParseUint(string(n), 10, 64)
+	return x, err == nil
+}
+
+// sameJSON reports whether two values have one canonical form (§3.1).
+func sameJSON(a, b any) bool {
+	da, _, errA := jcs.Digest(a)
+	db, _, errB := jcs.Digest(b)
+	return errA == nil && errB == nil && da == db
 }
 
 // classes holds every patch schema's field classes, read once from the embedded schema and never
