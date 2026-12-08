@@ -842,6 +842,24 @@ vec("data-release-request",
     {"state": {"entities": {"request": {"n:r5": {"requestId": "n:r5", "type": "permission", "revision": 1, "status": "pending",
         "permission": release, "expiresAt": "2026-12-08T10:05:00Z"}}}},
      "projection": {"complete": True, "reasons": []}})
+# Media whose bytes the host holds outside the log, by digest (§6.1).
+held = {"type": "image", "media": {"mime_type": "image/png", "filename": "shot.png"}}
+held_meta = {"sha256": "c" * 64, "size": 48213}
+vec("media-held-by-host",
+    "An image without data, url or file id whose meta gives its digest is held by the host: it enters the history without its bytes, and the projection says where with external_content.",
+    ["§6.1", "§16.1", "§16.6"],
+    [header()] + entries(turn_start("n:t1", "n:u1"),
+        {"sessionUpdate": "user_message", "messageId": "n:u1", "delivery": "prompt", "deliveryState": "delivered",
+         "content": [tpart("What is this?"), part(held, meta=held_meta)]}),
+    {"projection": {"messages": [{"role": "user", "parts": [text("What is this?"), held]}], "complete": False,
+                    "reasons": [{"code": "external_content", "ref": ref("message", "n:u1")}]}})
+vec("media-without-bytes-or-digest",
+    "An image with neither bytes nor a digest says nothing of where its bytes are: it is not external content.",
+    ["§6.1"],
+    [header()] + entries(turn_start("n:t1", "n:u1"),
+        {"sessionUpdate": "user_message", "messageId": "n:u1", "delivery": "prompt", "deliveryState": "delivered",
+         "content": [part(held)]}),
+    {"projection": {"messages": [{"role": "user", "parts": [held]}], "complete": True, "reasons": []}})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",

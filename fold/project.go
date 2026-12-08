@@ -377,6 +377,9 @@ func (p *projector) entryParts(r Ref, x any) ([]any, bool) {
 	m, _ := x.(obj)
 	switch m["kind"] {
 	case "part":
+		if heldByHost(m) {
+			p.reason("external_content", refp(r)) // the model saw bytes the host holds, not the log (§6.1)
+		}
 		return []any{m["part"]}, true
 	case "resource_link":
 		switch m["delivery"] {
@@ -706,4 +709,24 @@ func redactedField(e obj, field string) bool {
 		}
 	}
 	return false
+}
+
+// heldByHost reports a content entry whose media bytes the host holds outside the log, by digest (§6.1):
+// a media part with no data, url or file id, whose meta gives the bytes' sha256.
+func heldByHost(entry obj) bool {
+	meta, _ := entry["meta"].(obj)
+	if _, ok := meta["sha256"].(string); !ok {
+		return false
+	}
+	part, _ := entry["part"].(obj)
+	media, ok := part["media"].(obj)
+	if !ok {
+		return false
+	}
+	for _, k := range []string{"data", "url", "file_id"} {
+		if _, has := media[k]; has {
+			return false
+		}
+	}
+	return true
 }

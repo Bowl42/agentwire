@@ -69,6 +69,7 @@ defs["Truncated"] = obj({"field": S, "originalBytes": U, "originalCount": U}, ["
 
 # ---------------------------------------------------------------- shared value types
 defs["ContentMeta"] = obj({"uri": S, "name": S, "title": S, "description": S, "size": U, "width": U, "height": U,
+                           "sha256": ref("Digest"),
                            "annotations": {"type": "object", "description": "v1:Annotations"},
                            "embedded": enum("text", "blob", closed=True), "extra": ref("Extra")})
 defs["ResourceLink"] = obj({"uri": S, "name": S, "title": S, "description": S, "mimeType": S, "size": U,

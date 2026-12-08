@@ -888,6 +888,9 @@
           "type": "integer",
           "minimum": 0
         },
+        "sha256": {
+          "$ref": "#/$defs/Digest"
+        },
         "annotations": {
           "type": "object",
           "description": "v1:Annotations"

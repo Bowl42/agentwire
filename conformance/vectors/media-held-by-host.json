@@ -1,0 +1,91 @@
+{
+  "description": "An image without data, url or file id whose meta gives its digest is held by the host: it enters the history without its bytes, and the projection says where with external_content.",
+  "spec": [
+    "§6.1",
+    "§16.1",
+    "§16.6"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "turn_update",
+        "turnId": "n:t1",
+        "status": "running",
+        "promptMessageId": "n:u1"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "user_message",
+        "messageId": "n:u1",
+        "delivery": "prompt",
+        "deliveryState": "delivered",
+        "content": [
+          {
+            "kind": "part",
+            "part": {
+              "type": "text",
+              "text": "What is this?"
+            }
+          },
+          {
+            "kind": "part",
+            "part": {
+              "type": "image",
+              "media": {
+                "mime_type": "image/png",
+                "filename": "shot.png"
+              }
+            },
+            "meta": {
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "size": 48213
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "projection": {
+      "messages": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "type": "text",
+              "text": "What is this?"
+            },
+            {
+              "type": "image",
+              "media": {
+                "mime_type": "image/png",
+                "filename": "shot.png"
+              }
+            }
+          ]
+        }
+      ],
+      "complete": false,
+      "reasons": [
+        {
+          "code": "external_content",
+          "ref": {
+            "kind": "message",
+            "id": "n:u1"
+          }
+        }
+      ]
+    },
+    "losses": []
+  }
+}

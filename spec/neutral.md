@@ -735,8 +735,18 @@ model APIs carry:
 - `annotations?`: `v1:Annotations`;
 - `embedded?: text | blob`: the source form of an ACP embedded resource (`v1:TextResourceContents` or `v1:BlobResourceContents`). The Part holds the bytes either way: for `text`, the UTF-8 encoding of the text. So the block can be written back in its own form.
 
+- `sha256?`: the SHA-256 of a media Part's bytes, in lowercase hex, with `size` their length.
+
 `meta` never changes what the model receives. The history projection
 (§16) uses only `part`.
+
+**Media held by the host.** A host may keep media bytes outside the log,
+by digest. A content entry whose Part is media with no `data`, `url` or
+`file_id`, and whose `meta` gives `sha256` (and `size`), says so: the model
+received the bytes whose SHA-256 that is, and the host holds them. The
+Part enters the history without its bytes, and the projection reports
+`external_content` with the entity's ref (§16.6). Media with neither bytes
+nor a digest says nothing of where its bytes are.
 
 Rules for content:
 
@@ -1648,6 +1658,7 @@ enumeration:
 | `compaction_unreconstructible` | §12 |
 | `cancelled_content` | A cancelled message whose codec does not say whether the agent keeps it |
 | `incomplete_entity` | An entity that contributes is `incomplete` (§20.2) for a cause other than redaction |
+| `external_content` | An entity contributes media whose bytes the host holds outside the log, by digest (§6.1): the history has the Part without them |
 | `redacted` | A redacted copy left out a value that would have reached the history: an incomplete entity's redacted field, or an entry (§20.8) |
 | `unknown_update` | An unknown update type or field that may affect history (§16.4) |
 | `required_feature` | An unknown required feature (§3.6) |
