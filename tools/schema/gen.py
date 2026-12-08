@@ -373,7 +373,9 @@ defs["Action"] = {"oneOf": [
     action("answer", {"requestId": ref("Id"), "revision": U, "inputDigest": ref("Digest"), "answer": ref("Answer")},
            ["requestId", "revision", "answer"]),
     action("configure", {"configId": S, "value": {"anyOf": [S, B]}}, ["configId", "value"]),
-    action("compact", {"instructions": S}, [])]}
+    action("compact", {"instructions": S}, []),
+    action("continue", {"turnId": ref("Id")}, ["turnId"]),
+    action("fork", {"at": ref("EntityRef")}, ["at"])]}
 
 main = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$id": BASE + "agentwire.schema.json",
         "title": "agentwire neutral form, draft 2",

@@ -214,6 +214,58 @@
             "sessionId"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "continue"
+            },
+            "actionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "sessionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "turnId": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "action",
+            "actionId",
+            "sessionId",
+            "turnId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "action": {
+              "const": "fork"
+            },
+            "actionId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "sessionId": {
+              "$ref": "#/$defs/Id"
+            },
+            "at": {
+              "$ref": "#/$defs/EntityRef"
+            }
+          },
+          "required": [
+            "action",
+            "actionId",
+            "sessionId",
+            "at"
+          ],
+          "additionalProperties": false
         }
       ]
     },

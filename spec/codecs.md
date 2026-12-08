@@ -22,7 +22,7 @@ README.md describes.
 A codec has two directions:
 
 - **Decode:** the agent's output, live or stored, becomes a neutral log (neutral.md §3).
-- **Encode:** client actions (neutral.md §18: `prompt`, `withdraw`, `cancel`, `answer`, `configure`, `compact`) become the agent's input.
+- **Encode:** client actions (neutral.md §18: `prompt`, `withdraw`, `cancel`, `answer`, `configure`, `compact`) become the agent's input. `continue` and `fork` are rejected by every codec here: none of the four agents is confirmed to have such a request over the protocol its codec reads. A host that runs its own loop carries them out itself.
 
 The ACP codec has both sides:
 

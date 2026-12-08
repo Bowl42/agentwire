@@ -1779,13 +1779,17 @@ come back as updates, correlated by `actionId`. Every action has `actionId`
 | `answer` | `requestId`; `revision`; `inputDigest?`; `answer` | Request `submitted` / `answered` (§9.3) |
 | `configure` | `configId`; `value` | `config_option_update` |
 | `compact` | `instructions?` | A `compaction_update` |
+| `continue` | `turnId` | A new turn without a prompt whose `causedBy` is that turn. Only for a turn that ended stopped: `stopReason` `cancelled`, `interrupted`, `error`, `max_tokens`, `max_turn_requests` or `max_budget` |
+| `fork` | `at: EntityRef` | A new session whose `forkedFrom` is `{sessionId, kind: fork, at}`: its history up to and including `at` is this session's |
 
 An encoder rejects an action it cannot carry out faithfully. Examples:
 
 - an answer to a stale revision;
 - an `allow_*` answer to an incomplete request;
 - a `prompt` whose content was omitted at the bounds;
-- a `steer` to an agent that cannot steer, where the client did not allow falling back to `queued`.
+- a `steer` to an agent that cannot steer, where the client did not allow falling back to `queued`;
+- a `continue` of a turn still running, or of one that ended `end_turn` or `refusal`;
+- a `continue` or `fork` to an agent that has no such request.
 
 Rejected actions are not converted to near alternatives.
 

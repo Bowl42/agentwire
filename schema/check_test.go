@@ -59,3 +59,19 @@ func TestCheckNamesWhereAndWhy(t *testing.T) {
 		t.Fatal("unreadable JSON passed")
 	}
 }
+
+// TestContinueAndForkActions: the actions of spec/neutral.md §18 to resume a stopped turn and to fork a
+// session take what they act on.
+func TestContinueAndForkActions(t *testing.T) {
+	for raw, want := range map[string]bool{
+		`{"action":"continue","actionId":"a1","sessionId":"n:s","turnId":"n:t1"}`:                 true,
+		`{"action":"continue","actionId":"a1","sessionId":"n:s"}`:                                 false,
+		`{"action":"fork","actionId":"a2","sessionId":"n:s","at":{"kind":"message","id":"n:m3"}}`: true,
+		`{"action":"fork","actionId":"a2","sessionId":"n:s"}`:                                     false,
+		`{"action":"fork","actionId":"a2","sessionId":"n:s","at":{"kind":"message"}}`:             false,
+	} {
+		if got := CheckClosedValue("Action", decoded(t, raw)) == nil; got != want {
+			t.Errorf("%s: valid %v, want %v", raw, got, want)
+		}
+	}
+}
