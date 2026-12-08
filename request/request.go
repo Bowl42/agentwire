@@ -1,0 +1,363 @@
+// Package request checks an answer against the request it answers, as an encoder must before it sends
+// one (spec/neutral.md §9.2, §9.3, §18): bound to the request's revision and input, naming options the
+// request offers, typed as its questions or form ask. It checks what the neutral form says; whether the
+// request is still pending on a live connection is the encoder's to know.
+package request
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/Bowl42/agentwire/schema"
+)
+
+// Error is why an answer may not be sent: the JSON Pointer of the member of the answer at fault ("" for
+// the answer as a whole) and the rule it breaks.
+type Error struct {
+	Pointer string
+	Reason  string
+}
+
+func (e *Error) Error() string {
+	at := e.Pointer
+	if at == "" {
+		at = "(the answer)"
+	}
+	return "request: " + at + ": " + e.Reason
+}
+
+func fail(at, format string, args ...any) error {
+	return &Error{Pointer: at, Reason: fmt.Sprintf(format, args...)}
+}
+
+func escape(s string) string { return strings.ReplaceAll(strings.ReplaceAll(s, "~", "~0"), "/", "~1") }
+
+type obj = map[string]any
+
+// CheckAnswer reports whether answer, an Answer, may be sent for req, a request as the fold holds it.
+func CheckAnswer(req, answer obj) error {
+	if err := schema.CheckClosedValue("Answer", answer); err != nil {
+		var se *schema.Error
+		if errors.As(err, &se) {
+			return &Error{Pointer: se.Pointer, Reason: se.Reason}
+		}
+		return err
+	}
+	if s, _ := req["status"].(string); s != "pending" {
+		return fail("", "the request is %s, not pending", or(s, "of no status"))
+	}
+	if !sameNumber(answer["revision"], req["revision"]) {
+		return fail("/revision", "answers revision %v, the request is at revision %v", answer["revision"], req["revision"])
+	}
+	if d, ok := req["inputDigest"]; ok && answer["inputDigest"] != d {
+		return fail("/inputDigest", "does not name the input the request presents")
+	}
+	if _, ok := req["inputDigest"]; !ok {
+		if _, has := answer["inputDigest"]; has {
+			return fail("/inputDigest", "names an input the request does not present")
+		}
+	}
+	switch req["type"] {
+	case "permission":
+		return permission(req, answer)
+	case "question":
+		return question(req, answer)
+	}
+	return fail("", "the request is of type %v, which takes no answer this package knows", req["type"])
+}
+
+func or(s, otherwise string) string {
+	if s == "" {
+		return otherwise
+	}
+	return s
+}
+
+func sameNumber(a, b any) bool {
+	x, ok1 := a.(json.Number)
+	y, ok2 := b.(json.Number)
+	return ok1 && ok2 && x == y
+}
+
+// absent reports the first of names present in answer, which the request's type does not take.
+func absent(answer obj, names ...string) (string, bool) {
+	for _, n := range names {
+		if _, ok := answer[n]; ok {
+			return n, true
+		}
+	}
+	return "", false
+}
+
+func permission(req, answer obj) error {
+	if n, ok := absent(answer, "action", "content", "notes"); ok {
+		return fail("/"+n, "is a question's answer field, not a permission's")
+	}
+	perm, _ := req["permission"].(obj)
+	kinds := map[string]string{}
+	for _, o := range list(perm["options"]) {
+		if m, ok := o.(obj); ok {
+			kinds[str(m["optionId"])] = str(m["kind"])
+		}
+	}
+	outcome, ok := answer["outcome"].(string)
+	if !ok {
+		return fail("/outcome", "is required in a permission's answer")
+	}
+	id, hasID := answer["optionId"].(string)
+	switch outcome {
+	case "cancelled":
+		if hasID {
+			return fail("/optionId", "goes with outcome selected, not cancelled")
+		}
+	case "selected":
+		if !hasID {
+			return fail("/optionId", "is required with outcome selected")
+		}
+		kind, offered := kinds[id]
+		if !offered {
+			return fail("/optionId", "%q is not an option of this revision", id)
+		}
+		allow := strings.HasPrefix(kind, "allow")
+		if req["incomplete"] == true && allow {
+			return fail("/optionId", "an incomplete request takes only a reject option or cancel")
+		}
+		if _, edits := answer["updatedInput"]; edits && !allow {
+			return fail("/updatedInput", "goes only with an allow option")
+		}
+	}
+	return nil
+}
+
+func question(req, answer obj) error {
+	if n, ok := absent(answer, "outcome", "optionId", "updatedInput", "rules", "interrupt"); ok {
+		return fail("/"+n, "is a permission's answer field, not a question's")
+	}
+	action, ok := answer["action"].(string)
+	if !ok {
+		return fail("/action", "is required in a question's answer")
+	}
+	content, hasContent := answer["content"].(obj)
+	notes, hasNotes := answer["notes"].(obj)
+	if action != "accept" {
+		if hasContent {
+			return fail("/content", "goes only with accept")
+		}
+		if hasNotes {
+			return fail("/notes", "goes only with accept")
+		}
+		return nil
+	}
+	if req["incomplete"] == true {
+		return fail("/action", "an incomplete request takes only decline or cancel")
+	}
+	q, _ := req["question"].(obj)
+	if qs, ok := q["questions"].([]any); ok {
+		return questions(qs, content, notes)
+	}
+	if hasNotes {
+		return fail("/notes", "goes only with questions")
+	}
+	if s, ok := q["schema"].(obj); ok {
+		return form(s, content)
+	}
+	if hasContent {
+		return fail("/content", "a request without questions or a form takes no content")
+	}
+	return nil
+}
+
+// questions checks content and notes against a request's questions (§9.2).
+func questions(qs []any, content, notes obj) error {
+	byID := map[string]obj{}
+	for _, x := range qs {
+		if m, ok := x.(obj); ok {
+			byID[str(m["id"])] = m
+		}
+	}
+	for _, id := range keys(content) {
+		at := "/content/" + escape(id)
+		q, ok := byID[id]
+		if !ok {
+			return fail(at, "names no question of the request")
+		}
+		labels := map[string]bool{}
+		for _, o := range list(q["options"]) {
+			m, _ := o.(obj)
+			l := str(m["label"])
+			if labels[l] {
+				return fail(at, "question %s has two options labelled %q, so no answer can name one", id, l)
+			}
+			labels[l] = true
+		}
+		free := q["allowOther"] == true || len(labels) == 0
+		choice := func(at, s string) error {
+			if !labels[s] && !free {
+				return fail(at, "%q is not an option of question %s, which takes no free text", s, id)
+			}
+			return nil
+		}
+		v := content[id]
+		if q["multiSelect"] == true {
+			items, ok := v.([]any)
+			if !ok {
+				return fail(at, "a multi-select question takes a list of strings")
+			}
+			seen := map[string]bool{}
+			for i, x := range items {
+				s, _ := x.(string) // the schema holds items to strings
+				if seen[s] {
+					return fail(fmt.Sprintf("%s/%d", at, i), "%q is chosen twice", s)
+				}
+				seen[s] = true
+				if err := choice(fmt.Sprintf("%s/%d", at, i), s); err != nil {
+					return err
+				}
+			}
+			continue
+		}
+		s, ok := v.(string)
+		if !ok {
+			return fail(at, "a single-choice or free-text question takes a string")
+		}
+		if err := choice(at, s); err != nil {
+			return err
+		}
+	}
+	for _, id := range keys(notes) {
+		if _, ok := content[id]; !ok {
+			return fail("/notes/"+escape(id), "a note goes beside the answer to its question, and question %s is not answered", id)
+		}
+	}
+	return nil
+}
+
+// form checks content against a form's schema (ACP's ElicitationSchema, §9.2): its required properties,
+// and each value's type and, where the property gives them, its enumerated values.
+func form(s, content obj) error {
+	props, _ := s["properties"].(obj)
+	for _, r := range list(s["required"]) {
+		if _, ok := content[str(r)]; !ok {
+			return fail("/content", "property %q is required", str(r))
+		}
+	}
+	for _, name := range keys(content) {
+		at := "/content/" + escape(name)
+		p, ok := props[name].(obj)
+		if !ok {
+			return fail(at, "names no property of the form")
+		}
+		if err := property(at, p, content[name]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func property(at string, p obj, v any) error {
+	switch str(p["type"]) {
+	case "string":
+		s, ok := v.(string)
+		if !ok {
+			return fail(at, "the property takes a string")
+		}
+		return enumerated(at, p, s)
+	case "number":
+		if _, ok := v.(json.Number); !ok {
+			return fail(at, "the property takes a number")
+		}
+	case "integer":
+		n, ok := v.(json.Number)
+		if !ok || !isInteger(string(n)) {
+			return fail(at, "the property takes an integer")
+		}
+	case "boolean":
+		if _, ok := v.(bool); !ok {
+			return fail(at, "the property takes a boolean")
+		}
+	case "array":
+		items, ok := v.([]any)
+		if !ok {
+			return fail(at, "the property takes a list of strings")
+		}
+		item, _ := p["items"].(obj)
+		for i, x := range items {
+			s, _ := x.(string)
+			if err := enumerated(fmt.Sprintf("%s/%d", at, i), item, s); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// enumerated checks a string against the values a property schema enumerates: enum, or the consts of
+// oneOf or anyOf (ACP's titled options). A schema enumerating nothing takes any string.
+func enumerated(at string, p obj, s string) error {
+	var values []string
+	for _, e := range list(p["enum"]) {
+		values = append(values, str(e))
+	}
+	for _, k := range []string{"oneOf", "anyOf"} {
+		for _, o := range list(p[k]) {
+			if m, ok := o.(obj); ok {
+				if c, ok := m["const"].(string); ok {
+					values = append(values, c)
+				}
+			}
+		}
+	}
+	if len(values) == 0 {
+		return nil
+	}
+	for _, x := range values {
+		if x == s {
+			return nil
+		}
+	}
+	return fail(at, "%q is not one of %s", s, strings.Join(values, ", "))
+}
+
+// isInteger reports whether a JSON number's text has no fraction: its last non-zero digit is at the
+// units place or above (1.0, 1e2 and 120e-1 are integers; 1.5 and 1e-1 are not).
+func isInteger(s string) bool {
+	s = strings.TrimPrefix(s, "-")
+	mant, exp, _ := strings.Cut(strings.ToLower(s), "e")
+	whole, frac, _ := strings.Cut(mant, ".")
+	digits := strings.TrimRight(whole+frac, "0")
+	if strings.Trim(digits, "0") == "" {
+		return true // zero
+	}
+	e, err := strconv.Atoi(exp)
+	if exp == "" {
+		e, err = 0, nil
+	}
+	if err != nil {
+		return false
+	}
+	trailing := len(whole+frac) - len(digits)
+	return e-len(frac)+trailing >= 0
+}
+
+func keys(m obj) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+func list(v any) []any {
+	l, _ := v.([]any)
+	return l
+}
+
+func str(v any) string {
+	s, _ := v.(string)
+	return s
+}

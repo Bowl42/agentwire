@@ -1198,7 +1198,14 @@ and stays as it is while they do not: a change of `status`, an answer,
 `answeredBy` or an acknowledgement leaves it unchanged. It never goes back.
 An update that changes what is asked without raising the revision, or that
 lowers it, is a `conflict` (§17): the reader keeps what it had, and applies
-the rest of the update. `inputDigest` is a check beside the revision,
+the rest of the update.
+
+Before it sends an answer, an encoder checks it against the request it
+answers: the request pending, the revision and input it names, options the
+request offers (only a reject option or `cancel` for an incomplete
+request), and for questions and forms the values §9.2 types. Package
+`request` makes these checks (`CheckAnswer`), and says which member of the
+answer breaks which rule. `inputDigest` is a check beside the revision,
 to catch an input that changed under an unchanged revision. It is computed
 on canonical JSON, which writes each number as its nearest double (§3.1):
 inputs that differ only in numbers no double holds exactly (integers beyond
