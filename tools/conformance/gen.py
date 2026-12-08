@@ -828,6 +828,20 @@ vec("entity-times",
         "n:m1": {"messageId": "n:m1", "content": [tpart("ab")], "createdAt": "2026-12-08T10:00:00Z", "updatedAt": "2026-12-08T10:00:05.5Z"},
         "n:m2": {"messageId": "n:m2", "content": []}}}},
      "losses": [{"kind": "invalid", "refs": [ref("message", "n:m1")]}], "schemaInvalidEntries": [4]})
+# Data leaving the machine (§9.1.1), options by effect (§9.1), and an expiry (§9).
+release = {"title": "Send data to a remote service?",
+           "subject": {"type": "data_release", "destination": "api.example.org", "categories": ["email address", "file contents"], "count": 3},
+           "options": [{"optionId": "masked", "name": "Send masked", "kind": "allow_once", "effect": "allow_modified"},
+                       {"optionId": "original", "name": "Send as is", "kind": "allow_once", "effect": "allow"},
+                       {"optionId": "no", "name": "Do not send", "kind": "reject_once"}]}
+vec("data-release-request",
+    "A permission for data leaving the machine names where it goes, what kinds and how many; its options say their effect; it expires at a time.",
+    ["§9", "§9.1", "§9.1.1"],
+    [header()] + entries({"sessionUpdate": "request_update", "requestId": "n:r5", "type": "permission", "revision": 1,
+                          "status": "pending", "permission": release, "expiresAt": "2026-12-08T10:05:00Z"}),
+    {"state": {"entities": {"request": {"n:r5": {"requestId": "n:r5", "type": "permission", "revision": 1, "status": "pending",
+        "permission": release, "expiresAt": "2026-12-08T10:05:00Z"}}}},
+     "projection": {"complete": True, "reasons": []}})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",

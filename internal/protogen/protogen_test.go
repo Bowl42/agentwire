@@ -2,7 +2,9 @@ package protogen
 
 import (
 	"bytes"
+	"os/exec"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -64,7 +66,12 @@ func TestCompatibleFindsRenumbering(t *testing.T) {
 }
 
 func TestCheckFindsCollisions(t *testing.T) {
-	for _, names := range [][]string{{"other_members"}, {"otherMembers"}, {"a", "A"}, {"x_a_b", "a_b", "aB"}} {
+	// A member named other_members is prefixed and keeps its own JSON name; one named otherMembers would
+	// share Object's field 1's JSON name, whatever its identifier.
+	if err := Check(Update(nil, []string{"other_members"})); err != nil {
+		t.Errorf("other_members: %v", err)
+	}
+	for _, names := range [][]string{{"otherMembers"}, {"a", "A"}, {"x_a_b", "a_b", "aB"}} {
 		if Check(Update(nil, names)) == nil {
 			t.Errorf("%v: no collision found", names)
 		}
@@ -117,6 +124,64 @@ func TestNumbersNeverChanged(t *testing.T) {
 	for _, v := range vs {
 		if err := Compatible(v.Numbering, n); err != nil {
 			t.Errorf("against %s: %v", v.Commit, err)
+		}
+	}
+}
+
+// TestIdentifiersNeverChange: a name's .proto identifier is part of the code other languages generate,
+// so a name added later whose JSON name collides with an earlier one's takes the prefix, and the earlier
+// identifier stays (§23.4).
+func TestIdentifiersNeverChange(t *testing.T) {
+	old := Update(nil, []string{"expires_at"})
+	n := Update(old, []string{"expires_at", "expiresAt"})
+	if id := idents(n); id["expires_at"] != "expires_at" || id["expiresAt"] != "x_expiresAt" {
+		t.Fatalf("identifiers %v: the earlier name must keep its own", id)
+	}
+	if err := Check(n); err != nil {
+		t.Fatal(err)
+	}
+	cur, err := Parse(schema.Fields)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := idents(cur)
+	vs, err := History("schema/agentwire.fields")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(vs) == 0 {
+		t.Skip("no git history of the numbering here")
+	}
+	for _, v := range vs {
+		for name, id := range idents(v.Numbering) {
+			if now[name] != id {
+				t.Errorf("%s was %s at %s, is %s", name, id, v.Commit[:7], now[name])
+			}
+		}
+	}
+}
+
+// TestProtoIdentifiersAsCommitted holds the .proto itself to every version of it git has: each field
+// number keeps the identifier it was committed with.
+func TestProtoIdentifiersAsCommitted(t *testing.T) {
+	out, err := exec.Command("git", "log", "--format=%H", "--", ":/schema/agentwire.proto").Output()
+	if err != nil || len(out) == 0 {
+		t.Skip("no git history of the .proto here")
+	}
+	field := regexp.MustCompile(`(?m)^  Value (\w+) = (\d+) `)
+	now := map[string]string{}
+	for _, m := range field.FindAllStringSubmatch(string(schema.Proto), -1) {
+		now[m[2]] = m[1]
+	}
+	for _, c := range strings.Fields(string(out)) {
+		b, err := exec.Command("git", "show", c+":schema/agentwire.proto").Output()
+		if err != nil {
+			continue
+		}
+		for _, m := range field.FindAllStringSubmatch(string(b), -1) {
+			if id, ok := now[m[2]]; ok && id != m[1] {
+				t.Errorf("field %s was %s at %s, is %s", m[2], m[1], c[:7], id)
+			}
 		}
 	}
 }

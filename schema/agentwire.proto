@@ -343,6 +343,10 @@ message Object {
   Value presentedInput = 331 [json_name = "presentedInput"];
   Value notes = 332 [json_name = "notes"];
   Value createdAt = 333 [json_name = "createdAt"];
+  Value categories = 334 [json_name = "categories"];
+  Value destination = 335 [json_name = "destination"];
+  Value effect = 336 [json_name = "effect"];
+  Value x_expiresAt = 337 [json_name = "expiresAt"];
 }
 
 // A member of an object whose name has no field number.

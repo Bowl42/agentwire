@@ -102,15 +102,25 @@ const Others = "other_members"
 func Check(n Numbering) error {
 	id := idents(n)
 	const structural = "Object's field 1"
-	seen := map[string]string{strings.ToLower(Others): structural, strings.ToLower(camel(Others)): structural}
+	// protoc compares identifiers, default JSON names and set JSON names, each among their own kind; case
+	// is ignored, so that no two differ in case alone.
+	spaces := []struct {
+		what string
+		key  func(Field) string
+		seen map[string]string
+	}{
+		{"identifier", func(f Field) string { return id[f.Name] }, map[string]string{strings.ToLower(Others): structural}},
+		{"default JSON name", func(f Field) string { return camel(id[f.Name]) }, map[string]string{strings.ToLower(camel(Others)): structural}},
+		{"JSON name", func(f Field) string { return f.Name }, map[string]string{strings.ToLower(camel(Others)): structural}},
+	}
 	var errs []error
 	for _, f := range n {
-		for _, k := range []string{id[f.Name], camel(id[f.Name]), f.Name} {
-			k = strings.ToLower(k)
-			if other, ok := seen[k]; ok && other != f.Name {
-				errs = append(errs, fmt.Errorf("%s and %s collide in the .proto as %q", other, f.Name, k))
+		for _, sp := range spaces {
+			k := strings.ToLower(sp.key(f))
+			if other, ok := sp.seen[k]; ok && other != f.Name {
+				errs = append(errs, fmt.Errorf("%s and %s have one %s in the .proto, %q", other, f.Name, sp.what, k))
 			}
-			seen[k] = f.Name
+			sp.seen[k] = f.Name
 		}
 	}
 	return errors.Join(errs...)
@@ -269,19 +279,25 @@ message Array {
 	return b.Bytes()
 }
 
-// idents names each field in the .proto: its member name, except where two names' default JSON names
-// would collide (toolCall and tool_call): there the one with underscores is prefixed with x_. The JSON
-// name of every field is set to its member name.
+// idents names each field in the .proto: its member name, except where names' default JSON names collide
+// (toolCall and tool_call), or one collides with other_members. Of colliding names the one numbered first
+// keeps its name and every later one is prefixed with x_, so an identifier, which code other languages
+// generate depends on, never changes once given (§23.4). The JSON name of every field is set to its
+// member name.
 func idents(n Numbering) map[string]string {
-	byCamel := map[string][]string{}
+	first := map[string]uint32{}
 	for _, f := range n {
 		c := strings.ToLower(camel(f.Name))
-		byCamel[c] = append(byCamel[c], f.Name)
+		if at, ok := first[c]; !ok || f.Number < at {
+			first[c] = f.Number
+		}
 	}
+	others := strings.ToLower(camel(Others))
 	out := map[string]string{}
 	for _, f := range n {
+		c := strings.ToLower(camel(f.Name))
 		out[f.Name] = f.Name
-		if c := strings.ToLower(camel(f.Name)); (len(byCamel[c]) > 1 || c == strings.ToLower(camel(Others))) && strings.Contains(f.Name, "_") {
+		if c == others || first[c] != f.Number {
 			out[f.Name] = "x_" + f.Name
 		}
 	}

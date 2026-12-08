@@ -100,10 +100,10 @@ func permission(req, answer obj) error {
 		return fail("/"+n, "is a question's answer field, not a permission's")
 	}
 	perm, _ := req["permission"].(obj)
-	kinds := map[string]string{}
+	options := map[string]obj{}
 	for _, o := range list(perm["options"]) {
 		if m, ok := o.(obj); ok {
-			kinds[str(m["optionId"])] = str(m["kind"])
+			options[str(m["optionId"])] = m
 		}
 	}
 	outcome, ok := answer["outcome"].(string)
@@ -120,11 +120,16 @@ func permission(req, answer obj) error {
 	if !hasID {
 		return fail("/optionId", "is required with outcome selected")
 	}
-	kind, offered := kinds[id]
+	opt, offered := options[id]
 	if !offered {
 		return fail("/optionId", "%q is not an option of this revision", id)
 	}
-	allow := strings.HasPrefix(kind, "allow")
+	kind := str(opt["kind"])
+	effect, err := effectOf(opt)
+	if err != nil {
+		return fail("/optionId", "%q: %v", id, err)
+	}
+	allow := effect != "reject"
 	if req["incomplete"] == true && allow {
 		return fail("/optionId", "an incomplete request takes only a reject option or cancel")
 	}
@@ -132,7 +137,7 @@ func permission(req, answer obj) error {
 		return fail("/updatedInput", "goes only with an allow option")
 	}
 	for _, n := range []string{"message", "interrupt"} {
-		if _, ok := answer[n]; ok && !strings.HasPrefix(kind, "reject") {
+		if _, ok := answer[n]; ok && allow {
 			return fail("/"+n, "goes only with a reject option")
 		}
 	}
@@ -147,6 +152,31 @@ func permission(req, answer obj) error {
 		}
 	}
 	return nil
+}
+
+// effectOf is what an option does (§9.1): its effect, or its kind's where it states none. An effect that
+// contradicts the kind (a reject_* option said to allow, an allow_* one to reject) leaves the option
+// without a meaning an answer can rely on.
+func effectOf(opt obj) (string, error) {
+	kind := str(opt["kind"])
+	fromKind := ""
+	switch {
+	case strings.HasPrefix(kind, "allow"):
+		fromKind = "allow"
+	case strings.HasPrefix(kind, "reject"):
+		fromKind = "reject"
+	}
+	effect := str(opt["effect"])
+	if effect == "" {
+		if fromKind == "" {
+			return "", fmt.Errorf("the option has neither a known kind nor an effect")
+		}
+		return fromKind, nil
+	}
+	if fromKind != "" && (effect == "reject") != (fromKind == "reject") {
+		return "", fmt.Errorf("its effect, %s, contradicts its kind, %s", effect, kind)
+	}
+	return effect, nil
 }
 
 func question(req, answer obj) error {

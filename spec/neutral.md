@@ -1074,6 +1074,7 @@ progress. Extension: in ACP, `session/request_permission` and
 | `inputDigest` | patchable (with `revision`) | string? | SHA-256 of the canonical JSON (RFC 8785) of the input the request is about, as of this revision: `presentedInput` where set, else the tool call's `input`. A check that the input did not change, not a commitment to its exact value (§9.3) |
 | `answer` | set-once | Answer? | Bound to a revision (§9.3) |
 | `answeredBy` | set-once | `user \| policy \| hook`, open? | `policy`: a rule or mode decided without asking |
+| `expiresAt` | patchable | time? | When the request lapses unanswered, as its writer states it. The request becomes `expired` when its writer says so: a reader has no clock |
 | `incomplete` | patchable | bool? | A semantic field was omitted at the bounds (§20) |
 
 ### 9.1 Permission
@@ -1088,7 +1089,7 @@ ACP: `session/request_permission`, `v1:RequestPermissionRequest`
 | `title` | string? | `v2:RequestPermissionRequest.title` |
 | `description` | string? | `v2:RequestPermissionRequest.description` |
 | `subject` | Subject? | `v2:RequestPermissionSubject` (§9.1.1) |
-| `options` | [PermissionOption] | `v1:PermissionOption`: `optionId`, `name`, `kind: allow_once \| allow_always \| reject_once \| reject_always` |
+| `options` | [PermissionOption] | `v1:PermissionOption`: `optionId`, `name`, `kind: allow_once \| allow_always \| reject_once \| reject_always`; extension `effect` (below) |
 | `rules` | [Rule]? | extension: what an `*_always` option would remember |
 | `reason` | string? | extension (Claude Code `decision_reason`, Codex `reason`) |
 | `paths` | [string]? | extension (Claude Code `blocked_path`, Codex `grantRoot`) |
@@ -1103,6 +1104,22 @@ which Codex asks:
 
 - `{type: network, host, protocol?}`
 - `{type: permissions, permissions: JSON}`
+
+and one for data leaving the machine, which a host asks before it sends
+data on:
+
+- `{type: data_release, destination?, categories?: [string], count?: uint}`: where the data goes (a host or a service), the kinds of data, in the host's words, and how many items.
+
+**Effects.** An option's `kind` says whether the choice is remembered
+(`*_once`, `*_always`) and, by its prefix, whether it allows. Its `effect`
+says what it does where that is more than allow or reject:
+`allow | reject | allow_modified` (closed). `allow_modified` allows the
+action as the option changes it (send a transformed version, say), as its
+`name` says; it pairs with an `allow_*` kind. Absent, the effect is the
+kind's: `allow` for `allow_*`, `reject` for `reject_*`. An effect that
+contradicts its kind leaves the option without a meaning an answer can rely
+on. Wherever this document speaks of an allow or a reject option, it means
+the option's effect.
 
 `Rule` is `{optionId, scope?: session | project | user, kind, value:
 JSON}` (`scope` open), in the agent's terms: Claude Code
@@ -1247,7 +1264,8 @@ again, on reconnect or replay.
 
 **Omitted subjects.** A request with an omitted semantic field (§20.2) is
 `incomplete`. It can be answered only with a reject option or `cancel`. The
-encoder refuses every `allow_*` option for it.
+encoder refuses every option whose effect allows, `allow_modified`
+included, for it.
 
 ## 10. Plans
 

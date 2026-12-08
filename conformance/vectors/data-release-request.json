@@ -1,0 +1,114 @@
+{
+  "description": "A permission for data leaving the machine names where it goes, what kinds and how many; its options say their effect; it expires at a time.",
+  "spec": [
+    "§9",
+    "§9.1",
+    "§9.1.1"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r5",
+        "type": "permission",
+        "revision": 1,
+        "status": "pending",
+        "permission": {
+          "title": "Send data to a remote service?",
+          "subject": {
+            "type": "data_release",
+            "destination": "api.example.org",
+            "categories": [
+              "email address",
+              "file contents"
+            ],
+            "count": 3
+          },
+          "options": [
+            {
+              "optionId": "masked",
+              "name": "Send masked",
+              "kind": "allow_once",
+              "effect": "allow_modified"
+            },
+            {
+              "optionId": "original",
+              "name": "Send as is",
+              "kind": "allow_once",
+              "effect": "allow"
+            },
+            {
+              "optionId": "no",
+              "name": "Do not send",
+              "kind": "reject_once"
+            }
+          ]
+        },
+        "expiresAt": "2026-12-08T10:05:00Z"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "request": {
+          "n:r5": {
+            "requestId": "n:r5",
+            "type": "permission",
+            "revision": 1,
+            "status": "pending",
+            "permission": {
+              "title": "Send data to a remote service?",
+              "subject": {
+                "type": "data_release",
+                "destination": "api.example.org",
+                "categories": [
+                  "email address",
+                  "file contents"
+                ],
+                "count": 3
+              },
+              "options": [
+                {
+                  "optionId": "masked",
+                  "name": "Send masked",
+                  "kind": "allow_once",
+                  "effect": "allow_modified"
+                },
+                {
+                  "optionId": "original",
+                  "name": "Send as is",
+                  "kind": "allow_once",
+                  "effect": "allow"
+                },
+                {
+                  "optionId": "no",
+                  "name": "Do not send",
+                  "kind": "reject_once"
+                }
+              ]
+            },
+            "expiresAt": "2026-12-08T10:05:00Z",
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "projection": {
+      "complete": true,
+      "reasons": []
+    },
+    "losses": []
+  }
+}

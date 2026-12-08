@@ -228,6 +228,7 @@ Extensibility) and is reported `approximated`.
 | `cost` | JSON number |
 | `retracted` | not expressible in v1; `_meta`, reported |
 | An answer's `message`, `updatedInput`, `rules`, `interrupt` and `notes` | the client's result `_meta.agentwire`, which the decoder reads back into the answer |
+| A permission option's `effect` | the option's `_meta.agentwire.effect`, which the decoder reads back |
 | Request revisions, `answeredBy` | `_meta`; a new revision of a pending request is sent as a new `session/request_permission` after the earlier one is withdrawn by cancelling it |
 | `questions` | form `requestedSchema`, list in `_meta`; `secret` questions not sent |
 | agent-owned Terminal | `command.output` as text content; `terminal_update` in `_meta` |

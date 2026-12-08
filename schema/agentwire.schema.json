@@ -2272,6 +2272,15 @@
             "reject_once",
             "reject_always"
           ]
+        },
+        "effect": {
+          "type": "string",
+          "maxLength": 255,
+          "enum": [
+            "allow",
+            "reject",
+            "allow_modified"
+          ]
         }
       },
       "required": [
@@ -2747,6 +2756,10 @@
           ],
           "x-agentwire-class": "set-once"
         },
+        "expiresAt": {
+          "$ref": "#/$defs/Time",
+          "x-agentwire-class": "patchable"
+        },
         "native": {
           "$ref": "#/$defs/Native",
           "x-agentwire-class": "set-once"
@@ -2847,6 +2860,9 @@
             "policy",
             "hook"
           ]
+        },
+        "expiresAt": {
+          "$ref": "#/$defs/Time"
         },
         "native": {
           "$ref": "#/$defs/Native"
@@ -3920,7 +3936,8 @@
             "tool_call",
             "command",
             "network",
-            "permissions"
+            "permissions",
+            "data_release"
           ]
         },
         "toolCallId": {
@@ -3941,7 +3958,20 @@
         "protocol": {
           "type": "string"
         },
-        "permissions": {}
+        "permissions": {},
+        "destination": {
+          "type": "string"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
       },
       "required": [
         "type"

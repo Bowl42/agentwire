@@ -133,12 +133,14 @@ defs["ToolCallContent"] = {"oneOf": [
     obj({"type": {"const": "diff"}, "path": S, "oldText": nullable(S), "newText": S}, ["type", "path", "newText"]),
     obj({"type": {"const": "terminal"}, "terminalId": ref("Id")}, ["type", "terminalId"]),
     obj({"type": {"const": "session"}, "sessionId": ref("Id")}, ["type", "sessionId"])]}
-defs["PermissionOption"] = obj({"optionId": S, "name": S, "kind": enum("allow_once", "allow_always", "reject_once", "reject_always")},
+defs["PermissionOption"] = obj({"optionId": S, "name": S, "kind": enum("allow_once", "allow_always", "reject_once", "reject_always"),
+                                "effect": enum("allow", "reject", "allow_modified", closed=True)},
                                ["optionId", "name", "kind"])
 defs["Rule"] = obj({"optionId": S, "scope": enum("session", "project", "user"), "kind": S, "value": J},
                    ["optionId", "kind", "value"])
-defs["Subject"] = obj({"type": enum("tool_call", "command", "network", "permissions"), "toolCallId": ref("Id"), "command": S,
-                       "cwd": S, "terminalId": ref("Id"), "host": S, "protocol": S, "permissions": J}, ["type"])
+defs["Subject"] = obj({"type": enum("tool_call", "command", "network", "permissions", "data_release"), "toolCallId": ref("Id"), "command": S,
+                       "cwd": S, "terminalId": ref("Id"), "host": S, "protocol": S, "permissions": J,
+                       "destination": S, "categories": arr(S), "count": U}, ["type"])
 defs["Permission"] = obj({"title": S, "description": S, "subject": ref("Subject"), "options": arr(ref("PermissionOption")),
                           "rules": arr(ref("Rule")), "reason": S, "paths": arr(S)})
 defs["Question"] = obj({"id": S, "header": S, "question": S, "options": arr(obj({"label": S, "description": S}, ["label"])),
@@ -229,7 +231,8 @@ kind("request", "requestId", [
     ("revision", U, "patch"), ("status", enum("pending", "submitted", "answered", "cancelled", "expired"), "patch"),
     ("toolCallId", ref("Id"), "link"), ("permission", ref("Permission"), "patch"),
     ("question", ref("QuestionRequest"), "patch"), ("presentedInput", J, "patch"), ("inputDigest", ref("Digest"), "patch"),
-    ("answer", ref("Answer"), "once"), ("answeredBy", enum("user", "policy", "hook"), "once")])
+    ("answer", ref("Answer"), "once"), ("answeredBy", enum("user", "policy", "hook"), "once"),
+    ("expiresAt", ref("Time"), "patch")])
 kind("plan", "planId", [
     ("planId", ref("Id"), "id"), ("type", enum("items", "markdown", closed=True), "once"),
     ("entries", arr(ref("PlanEntry")), "patch"), ("content", S, "patch"), ("path", S, "patch"),

@@ -3,6 +3,8 @@ package request
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -137,5 +139,32 @@ func TestGoNumbers(t *testing.T) {
 	ans["content"].(map[string]any)["count"] = 1.5
 	if err := CheckAnswer(parse(t, formRequest), ans); err == nil {
 		t.Fatal("1.5 passed for an integer")
+	}
+}
+
+const releaseRequest = `{"requestId":"n:r5","type":"permission","revision":1,"status":"pending","incomplete":%s,
+ "permission":{"subject":{"type":"data_release","destination":"api.example.org"},"options":[
+  {"optionId":"masked","name":"Send masked","kind":"allow_once","effect":"allow_modified"},
+  {"optionId":"no","name":"Do not send","kind":"reject_once"},
+  {"optionId":"odd","name":"Odd","kind":"reject_once","effect":"allow"}]}}`
+
+// TestOptionEffects: an option allows or rejects by its effect, its kind's where it states none; an
+// allow_modified option allows, and so is refused for an incomplete request; an option whose effect
+// contradicts its kind cannot be answered.
+func TestOptionEffects(t *testing.T) {
+	req := func(incomplete bool) map[string]any {
+		return parse(t, fmt.Sprintf(releaseRequest, strconv.FormatBool(incomplete)))
+	}
+	if err := CheckAnswer(req(false), parse(t, `{"revision":1,"outcome":"selected","optionId":"masked","updatedInput":{"x":1}}`)); err != nil {
+		t.Errorf("allow_modified with an edit: %v", err)
+	}
+	if err := CheckAnswer(req(true), parse(t, `{"revision":1,"outcome":"selected","optionId":"masked"}`)); err == nil {
+		t.Error("allow_modified accepted for an incomplete request")
+	}
+	if err := CheckAnswer(req(true), parse(t, `{"revision":1,"outcome":"selected","optionId":"no"}`)); err != nil {
+		t.Errorf("a reject for an incomplete request: %v", err)
+	}
+	if err := CheckAnswer(req(false), parse(t, `{"revision":1,"outcome":"selected","optionId":"odd"}`)); err == nil {
+		t.Error("an option whose effect contradicts its kind was answered")
 	}
 }

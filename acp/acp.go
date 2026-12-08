@@ -769,7 +769,7 @@ func (d *decoder) agentRequest(method string, m, p obj) error {
 		}
 		rid := fold.DeriveID(Name, "request", d.session, "permission", call, d.ordinals[call])
 		u := obj{"sessionUpdate": "request_update", "requestId": rid, "type": "permission", "revision": 1,
-			"status": "pending", "toolCallId": call, "permission": obj{"options": p["options"],
+			"status": "pending", "toolCallId": call, "permission": obj{"options": optionsIn(list(p["options"])),
 				"subject": obj{"type": "tool_call", "toolCallId": call}}, "native": obj{"codec": Name, "correlation": m["id"]}}
 		dg := ""
 		if in, ok := tc["rawInput"]; ok {
@@ -1422,7 +1422,7 @@ func (e *encoder) request(u obj) error {
 			}
 		} else {
 			p["toolCall"] = e.held
-			p["options"] = o(u["permission"])["options"]
+			p["options"] = optionsOut(list(o(u["permission"])["options"]))
 			e.held = nil
 		}
 		for k, v := range ex {
@@ -1549,6 +1549,60 @@ func copyWithout(m obj, drop string) obj {
 		if k != drop {
 			out[k] = v
 		}
+	}
+	return out
+}
+
+// optionsOut writes options for ACP: an option's effect, which ACP's options lack, goes in its
+// _meta.agentwire (codecs.md §2).
+func optionsOut(opts []any) []any {
+	out := make([]any, len(opts))
+	for i, x := range opts {
+		m := o(x)
+		eff, ok := m["effect"]
+		if !ok {
+			out[i] = x
+			continue
+		}
+		c := copyWithout(m, "effect")
+		meta := obj{}
+		for k, v := range o(m["_meta"]) {
+			meta[k] = v
+		}
+		aw := obj{}
+		for k, v := range o(meta["agentwire"]) {
+			aw[k] = v
+		}
+		aw["effect"] = eff
+		meta["agentwire"] = aw
+		c["_meta"] = meta
+		out[i] = c
+	}
+	return out
+}
+
+// optionsIn reads options from ACP: an effect our encoder carried in _meta.agentwire comes back to the
+// option.
+func optionsIn(opts []any) []any {
+	out := make([]any, len(opts))
+	for i, x := range opts {
+		m := o(x)
+		aw := o(o(m["_meta"])["agentwire"])
+		eff, ok := aw["effect"]
+		if !ok {
+			out[i] = x
+			continue
+		}
+		c := copyWithout(m, "_meta")
+		c["effect"] = eff
+		rest := copyWithout(o(m["_meta"]), "agentwire")
+		if left := copyWithout(aw, "effect"); len(left) > 0 {
+			rest["agentwire"] = left
+		}
+		if len(rest) > 0 {
+			c["_meta"] = rest
+		}
+		out[i] = c
 	}
 	return out
 }

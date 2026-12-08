@@ -94,3 +94,53 @@ func TestUnknownAgentwireMetaKept(t *testing.T) {
 		}
 	}
 }
+
+// TestOptionEffectTravelsInMeta: an option's effect, which ACP's options lack, goes in the option's
+// _meta.agentwire and comes back on decoding.
+func TestOptionEffectTravelsInMeta(t *testing.T) {
+	b, err := os.ReadFile("../conformance/codecs/acp/permission-request.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct{ In []Message }
+	if err := json.Unmarshal(b, &v); err != nil {
+		t.Fatal(err)
+	}
+	log, err := Codec{}.Decode(v.In)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, e := range log[1:] {
+		x := obj_(t, e)
+		u := x["update"].(map[string]any)
+		if p, ok := u["permission"].(map[string]any); ok {
+			opts := p["options"].([]any)
+			opts[0].(map[string]any)["effect"] = "allow_modified"
+			log[i+1], _ = json.Marshal(x)
+		}
+	}
+	out, err := Codec{}.Encode(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range out {
+		if strings.Contains(string(m.Message), `"effect"`) && !strings.Contains(string(m.Message), `"agentwire":{"effect":"allow_modified"}`) {
+			t.Fatalf("effect sent outside _meta.agentwire: %s", m.Message)
+		}
+	}
+	back, err := Codec{}.Decode(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := entryOf(t, back, func(u map[string]any) bool { return u["permission"] != nil })
+	if r == nil {
+		t.Fatal("the request did not come back as a request")
+	}
+	opt := r["update"].(map[string]any)["permission"].(map[string]any)["options"].([]any)[0].(map[string]any)
+	if opt["effect"] != "allow_modified" {
+		t.Fatalf("the effect did not come back: %v", opt)
+	}
+	if _, ok := opt["_meta"]; ok {
+		t.Fatalf("the effect also kept as _meta: %v", opt)
+	}
+}
