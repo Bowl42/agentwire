@@ -1190,15 +1190,20 @@ The revision is the binding. The agent raises it whenever what it asks
 about changes, and applies an answer only to the revision pending on its
 side, to the input it holds.
 
-**Revisions.** A request is created at revision 1. What it asks is its
-`permission` (subject, options, rules, title, description), its `question`
-(message, mode, schema, url, questions), its `presentedInput`, and the input
-its `inputDigest` names. The revision rises whenever any of these changes,
-and stays as it is while they do not: a change of `status`, an answer,
+**Revisions.** What a request asks is its `permission` and its `question`,
+each whole, its `presentedInput`, and its `inputDigest`. Its writer creates
+it at revision 1, raises the revision whenever any of these changes, and
+leaves it as it is while they do not: a change of `status`, an answer,
 `answeredBy` or an acknowledgement leaves it unchanged. It never goes back.
-An update that changes what is asked without raising the revision, or that
-lowers it, is a `conflict` (§17): the reader keeps what it had, and applies
-the rest of the update.
+
+A reader holds each update to this, comparing revisions as numbers, by
+value. A lower revision, or a change to a value of what is asked that the
+request holds without a higher revision, is a `conflict` (§17): the reader
+keeps what it had and applies the rest of the update. A value the request
+does not hold yet, one not reported before or omitted at the bounds, is
+filled, not changed. A reader does not require a request to begin at
+revision 1, as a log may begin after earlier revisions, nor does it flag a
+raise without a change.
 
 Before it sends an answer, an encoder checks it against the request it
 answers: the request pending, the revision and input it names, options the

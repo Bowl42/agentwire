@@ -1,0 +1,127 @@
+{
+  "description": "Revisions are numbers compared by value: 2.0 is revision 2, and a later revision 1 is lower, with a change, a conflict.",
+  "spec": [
+    "§9.3",
+    "§17"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "type": "permission",
+        "revision": 1,
+        "status": "pending",
+        "toolCallId": "n:c1",
+        "permission": {
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ],
+          "subject": {
+            "type": "tool_call",
+            "toolCallId": "n:c1"
+          }
+        }
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "revision": 2.0,
+        "permission": {
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ],
+          "subject": {
+            "type": "tool_call",
+            "toolCallId": "n:c1"
+          },
+          "reason": "the command writes outside the workspace"
+        }
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "revision": 1,
+        "permission": {
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ],
+          "subject": {
+            "type": "tool_call",
+            "toolCallId": "n:c1"
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "request": {
+          "n:r2": {
+            "requestId": "n:r2",
+            "type": "permission",
+            "revision": 2.0,
+            "status": "pending",
+            "toolCallId": "n:c1",
+            "permission": {
+              "options": [
+                {
+                  "optionId": "allow",
+                  "name": "Allow",
+                  "kind": "allow_once"
+                }
+              ],
+              "subject": {
+                "type": "tool_call",
+                "toolCallId": "n:c1"
+              },
+              "reason": "the command writes outside the workspace"
+            },
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r2"
+          }
+        ]
+      }
+    ]
+  }
+}

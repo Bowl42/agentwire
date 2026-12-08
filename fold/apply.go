@@ -237,22 +237,24 @@ func (f *Folder) upsert(kind, idField, patch string, u obj, seq string, valid bo
 var asked = []string{"permission", "question", "presentedInput", "inputDigest"}
 
 // revised holds a request update to its revision (§9.3): a revision lower than the request's, or a
-// change to what it asks without a higher revision, is a conflict, and the reader keeps what it had.
-// It returns the update without the fields it refuses.
+// change to a value of what it asks without a higher revision, is a conflict, and the reader keeps what
+// it had. A value the request did not hold yet (never reported, or omitted at the bounds) is not
+// compared. Revisions compare as numbers, by value. It returns the update without the fields it refuses.
 func (f *Folder) revised(e, u obj, r Ref) obj {
-	old, _ := uintOf(e["revision"])
-	next, has := uintOf(u["revision"])
-	if !has {
-		next = old
+	next, has := u["revision"]
+	order := 0 // next against the held revision; 0 where either is absent
+	if old, held := e["revision"]; held && has {
+		order, _ = schema.CompareNumbers(next, old)
 	}
 	var refuse []string
-	if has && next < old {
+	if order < 0 {
 		refuse = append(refuse, "revision")
-		next = old
 	}
-	if next <= old {
+	if order <= 0 {
 		for _, k := range asked {
-			if v, ok := u[k]; ok && !omittedField(e, k) && !sameJSON(v, e[k]) { // an omitted value cannot be compared
+			v, ok := u[k]
+			held, holds := e[k]
+			if ok && holds && !sameJSON(v, held) {
 				refuse = append(refuse, k)
 			}
 		}
@@ -269,15 +271,6 @@ func (f *Folder) revised(e, u obj, r Ref) obj {
 		delete(out, k)
 	}
 	return out
-}
-
-func uintOf(v any) (uint64, bool) {
-	n, ok := v.(json.Number)
-	if !ok {
-		return 0, false
-	}
-	x, err := strconv.ParseUint(string(n), 10, 64)
-	return x, err == nil
 }
 
 // sameJSON reports whether two values have one canonical form (§3.1).

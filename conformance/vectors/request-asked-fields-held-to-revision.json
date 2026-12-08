@@ -1,0 +1,178 @@
+{
+  "description": "A permission, a presented input and an input digest each changed under an unchanged revision are conflicts; re-sending what was asked, and reporting a presented input not reported before, are not.",
+  "spec": [
+    "§9.3",
+    "§17"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "type": "permission",
+        "revision": 1,
+        "status": "pending",
+        "toolCallId": "n:c1",
+        "permission": {
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ],
+          "subject": {
+            "type": "tool_call",
+            "toolCallId": "n:c1"
+          }
+        },
+        "inputDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "revision": 1,
+        "permission": {
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ],
+          "subject": {
+            "type": "tool_call",
+            "toolCallId": "n:c1"
+          }
+        },
+        "inputDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "presentedInput": {
+          "path": "a.txt"
+        }
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "permission": {
+          "options": [
+            {
+              "optionId": "allow",
+              "name": "Allow",
+              "kind": "allow_once"
+            }
+          ],
+          "subject": {
+            "type": "tool_call",
+            "toolCallId": "n:c1"
+          },
+          "reason": "the command writes outside the workspace"
+        }
+      }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "presentedInput": {
+          "path": "b.txt"
+        }
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "request_update",
+        "requestId": "n:r2",
+        "revision": 1,
+        "inputDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "request": {
+          "n:r2": {
+            "requestId": "n:r2",
+            "type": "permission",
+            "revision": 1,
+            "status": "pending",
+            "toolCallId": "n:c1",
+            "permission": {
+              "options": [
+                {
+                  "optionId": "allow",
+                  "name": "Allow",
+                  "kind": "allow_once"
+                }
+              ],
+              "subject": {
+                "type": "tool_call",
+                "toolCallId": "n:c1"
+              }
+            },
+            "inputDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "presentedInput": {
+              "path": "a.txt"
+            },
+            "createdSeq": "1"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r2"
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r2"
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "request",
+            "id": "n:r2"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -755,6 +755,37 @@ vec("request-revision-lowered",
         {"sessionUpdate": "request_update", "requestId": "n:r1", "revision": 1, "status": "cancelled"}),
     {"state": {"entities": {"request": {"n:r1": request_state(revision=2, question=reworded, status="cancelled")}}},
      "losses": [{"kind": "conflict", "refs": [ref("request", "n:r1")]}]})
+perm1 = {"options": [{"optionId": "allow", "name": "Allow", "kind": "allow_once"}], "subject": {"type": "tool_call", "toolCallId": "n:c1"}}
+perm2 = dict(perm1, reason="the command writes outside the workspace")
+def permission_asked(**k):
+    u = {"sessionUpdate": "request_update", "requestId": "n:r2", "type": "permission", "revision": 1, "status": "pending",
+         "toolCallId": "n:c1", "permission": perm1}
+    u.update(k)
+    return u
+def permission_state(**k):
+    st = {k2: v for k2, v in permission_asked().items() if k2 != "sessionUpdate"}
+    st.update(k)
+    return st
+d1, d2 = "a" * 64, "b" * 64
+vec("request-asked-fields-held-to-revision",
+    "A permission, a presented input and an input digest each changed under an unchanged revision are conflicts; re-sending what was asked, and reporting a presented input not reported before, are not.",
+    ["§9.3", "§17"],
+    [header()] + entries(permission_asked(inputDigest=d1),
+        {"sessionUpdate": "request_update", "requestId": "n:r2", "revision": 1, "permission": perm1, "inputDigest": d1},
+        {"sessionUpdate": "request_update", "requestId": "n:r2", "presentedInput": {"path": "a.txt"}},
+        {"sessionUpdate": "request_update", "requestId": "n:r2", "permission": perm2},
+        {"sessionUpdate": "request_update", "requestId": "n:r2", "presentedInput": {"path": "b.txt"}},
+        {"sessionUpdate": "request_update", "requestId": "n:r2", "revision": 1, "inputDigest": d2}),
+    {"state": {"entities": {"request": {"n:r2": permission_state(inputDigest=d1, presentedInput={"path": "a.txt"})}}},
+     "losses": [{"kind": "conflict", "refs": [ref("request", "n:r2")]}] * 3})
+vec("request-revision-compared-by-value",
+    "Revisions are numbers compared by value: 2.0 is revision 2, and a later revision 1 is lower, with a change, a conflict.",
+    ["§9.3", "§17"],
+    [header()] + entries(permission_asked(),
+        {"sessionUpdate": "request_update", "requestId": "n:r2", "revision": 2.0, "permission": perm2},
+        {"sessionUpdate": "request_update", "requestId": "n:r2", "revision": 1, "permission": perm1}),
+    {"state": {"entities": {"request": {"n:r2": permission_state(revision=2.0, permission=perm2)}}},
+     "losses": [{"kind": "conflict", "refs": [ref("request", "n:r2")]}]})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",
