@@ -1153,6 +1153,7 @@ func (f *Folder) settle(r Ref, e obj, created bool) {
 	if f.ents[r.Kind][r.ID] == nil {
 		return
 	}
+	f.note(r)
 	size := int(canonicalSize(e))
 	f.total += size - f.sizes[r]
 	f.sizes[r] = size

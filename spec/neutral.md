@@ -228,7 +228,7 @@ no canonical form and is rejected where agentwire reads it. That covers:
 
 Each entity kind has two schemas:
 
-- a **state** schema: every field, plus `createdSeq`, the `seq` of the entry that created the entity, which the reducer sets. Positions in the history between entities of one kind (turns, steps) follow `createdSeq`;
+- a **state** schema: every field, plus what the reducer sets. `createdSeq` is the `seq` of the entry that created the entity; positions in the history between entities of one kind (turns, steps) follow it. `createdAt` is that entry's `at`, and `updatedAt` the `at` of the latest entry that changed the entity: one not rejected whole. An entry without `at` sets neither, and leaves them as they were, so they are absent where the log carries no times;
 - a **patch** schema: every field except the required identity fields. Set-once and optional identity fields are in it, so filling them later and correcting them can be expressed.
 
 The first update for an id creates the entity, taking its fields as given.

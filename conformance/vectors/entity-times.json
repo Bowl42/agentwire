@@ -1,0 +1,120 @@
+{
+  "description": "An entity's createdAt is the at of the entry that created it and its updatedAt the at of the latest entry that changed it; an entry without at, or one rejected whole, sets neither.",
+  "spec": [
+    "§3.2"
+  ],
+  "log": [
+    {
+      "agentwire": 1,
+      "namespace": "test",
+      "sessionId": "n:sess-1",
+      "history": "exact",
+      "requires": []
+    },
+    {
+      "seq": "1",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:m1",
+        "content": []
+      },
+      "at": "2026-12-08T10:00:00Z"
+    },
+    {
+      "seq": "2",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:m1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "a"
+          }
+        }
+      },
+      "at": "2026-12-08T10:00:05.5Z"
+    },
+    {
+      "seq": "3",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:m1",
+        "delta": {
+          "text": "b"
+        }
+      }
+    },
+    {
+      "seq": "4",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "messageId": "n:m1",
+        "content": {
+          "kind": "part",
+          "part": {
+            "type": "text",
+            "text": "c"
+          }
+        },
+        "delta": {
+          "text": "d"
+        }
+      },
+      "at": "2026-12-08T10:09:00Z"
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "agent_message",
+        "messageId": "n:m2",
+        "content": []
+      }
+    }
+  ],
+  "expect": {
+    "state": {
+      "entities": {
+        "message": {
+          "n:m1": {
+            "messageId": "n:m1",
+            "content": [
+              {
+                "kind": "part",
+                "part": {
+                  "type": "text",
+                  "text": "ab"
+                }
+              }
+            ],
+            "createdAt": "2026-12-08T10:00:00Z",
+            "updatedAt": "2026-12-08T10:00:05.5Z",
+            "createdSeq": "1"
+          },
+          "n:m2": {
+            "messageId": "n:m2",
+            "content": [],
+            "createdSeq": "5"
+          }
+        }
+      },
+      "session": {
+        "sessionId": "n:sess-1"
+      }
+    },
+    "losses": [
+      {
+        "kind": "invalid",
+        "refs": [
+          {
+            "kind": "message",
+            "id": "n:m1"
+          }
+        ]
+      }
+    ],
+    "schemaInvalidEntries": [
+      4
+    ]
+  }
+}

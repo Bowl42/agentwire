@@ -732,13 +732,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "compactionId",
         "createdSeq"
       ],
-      "description": "A compaction as the fold holds it (§3.2), with createdSeq.",
+      "description": "A compaction as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "ConfigOption": {
@@ -1590,13 +1596,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "hookId",
         "createdSeq"
       ],
-      "description": "A hookRun as the fold holds it (§3.2), with createdSeq.",
+      "description": "A hookRun as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "Id": {
@@ -1736,13 +1748,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "contextId",
         "createdSeq"
       ],
-      "description": "A injectedContext as the fold holds it (§3.2), with createdSeq.",
+      "description": "A injectedContext as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "LossKind": {
@@ -2081,13 +2099,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "messageId",
         "createdSeq"
       ],
-      "description": "A message as the fold holds it (§3.2), with createdSeq.",
+      "description": "A message as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "ModeState": {
@@ -2482,13 +2506,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "planId",
         "createdSeq"
       ],
-      "description": "A plan as the fold holds it (§3.2), with createdSeq.",
+      "description": "A plan as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "Projection": {
@@ -2844,13 +2874,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "requestId",
         "createdSeq"
       ],
-      "description": "A request as the fold holds it (§3.2), with createdSeq.",
+      "description": "A request as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "ResourceLink": {
@@ -3102,13 +3138,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "messageId",
         "createdSeq"
       ],
-      "description": "A sessionMessage as the fold holds it (§3.2), with createdSeq.",
+      "description": "A sessionMessage as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "SessionPatch": {
@@ -3369,12 +3411,15 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "sessionId"
       ],
-      "description": "A session as the fold holds it (§3.2), with createdSeq.",
+      "description": "A session as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "State_": {
@@ -3631,13 +3676,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "stepId",
         "createdSeq"
       ],
-      "description": "A step as the fold holds it (§3.2), with createdSeq.",
+      "description": "A step as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "StopReason": {
@@ -3844,13 +3895,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "sessionId",
         "createdSeq"
       ],
-      "description": "A subagent as the fold holds it (§3.2), with createdSeq.",
+      "description": "A subagent as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "Subject": {
@@ -4054,13 +4111,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "terminalId",
         "createdSeq"
       ],
-      "description": "A terminal as the fold holds it (§3.2), with createdSeq.",
+      "description": "A terminal as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "Time": {
@@ -4468,13 +4531,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "toolCallId",
         "createdSeq"
       ],
-      "description": "A toolCall as the fold holds it (§3.2), with createdSeq.",
+      "description": "A toolCall as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "ToolCallStatus": {
@@ -4737,13 +4806,19 @@
         },
         "createdSeq": {
           "$ref": "#/$defs/Seq"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/Time"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/Time"
         }
       },
       "required": [
         "turnId",
         "createdSeq"
       ],
-      "description": "A turn as the fold holds it (§3.2), with createdSeq.",
+      "description": "A turn as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.",
       "additionalProperties": false
     },
     "UnreportedContext": {

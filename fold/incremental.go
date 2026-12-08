@@ -104,6 +104,7 @@ func (f *Folder) settleBy(r Ref, e obj, created bool, delta int) {
 	if f.ents[r.Kind][r.ID] == nil {
 		return
 	}
+	f.note(r)
 	f.sizes[r] += delta
 	f.total += delta
 	f.track(r, e)

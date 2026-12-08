@@ -89,6 +89,11 @@ type Folder struct {
 	authoritative bool
 	stopped       bool
 
+	at      string       // the at of the entry being applied, "" where it has none
+	dirty   []Ref        // entities the entry being applied changed, once each
+	isDirty map[Ref]bool // their set
+	changed map[Ref]bool // entities changed since Changed last drained them
+
 	issues     int      // what feeding recorded against entries: losses, unknown kinds and fields
 	issueKinds []string // those of the entry being fed strictly, bounded
 	refused    bool     // FeedStrict refused an entry
@@ -122,6 +127,7 @@ func New(header json.RawMessage, lim validate.Limits) (*Folder, error) {
 		lim: lim, session: obj{"sessionId": h["sessionId"]}, ents: map[string]map[string]obj{},
 		sizes: map[Ref]int{}, tombstones: map[Ref]bool{}, authoritative: true, window: map[uint64][32]byte{},
 		live: map[Ref]bool{}, lists: map[fieldKey]*listSize{}, builders: map[partKey]*strings.Builder{},
+		isDirty: map[Ref]bool{}, changed: map[Ref]bool{},
 	}
 	f.sizeSession()
 	f.sessionID = str(h["sessionId"])
@@ -423,7 +429,53 @@ func (f *Folder) entry(e obj, seq uint64) {
 		f.checkpointWhileFolding(u, seq)
 		return
 	}
+	f.at = str(e["at"])
 	f.apply(u, strconv.FormatUint(seq, 10), e["affectsHistory"])
+	f.stamp(strconv.FormatUint(seq, 10))
+	f.at = ""
+}
+
+// stamp gives the entities the entry changed its time (§3.2): createdAt to one it created, updatedAt to
+// each, from its at. An entry without at leaves both as they were.
+func (f *Folder) stamp(seq string) {
+	dirty := f.dirty
+	f.dirty = f.dirty[:0]
+	clear(f.isDirty)
+	if f.at == "" {
+		return
+	}
+	for _, r := range dirty {
+		e := f.ents[r.Kind][r.ID]
+		if e == nil {
+			continue
+		}
+		delta := setTime(e, "updatedAt", f.at)
+		if e["createdSeq"] == seq {
+			delta += setTime(e, "createdAt", f.at)
+		}
+		f.sizes[r] += delta
+		f.total += delta
+	}
+	f.enforce()
+}
+
+// setTime sets a time member of an entity and returns how much its canonical form grew.
+func setTime(e obj, field, at string) int {
+	old, had := e[field].(string)
+	e[field] = at
+	if had {
+		return int(escLen(at) - escLen(old))
+	}
+	return 1 + int(escLen(field)) + 3 + int(escLen(at)) + 2 // ,"field":"at"
+}
+
+// note records an entity the entry being applied changed.
+func (f *Folder) note(r Ref) {
+	f.changed[r] = true
+	if !f.isDirty[r] {
+		f.isDirty[r] = true
+		f.dirty = append(f.dirty, r)
+	}
 }
 
 // End finishes the fold and returns its result.

@@ -267,9 +267,11 @@ for k, (idf, fields) in KINDS.items():
         sprops[name] = sch
     pprops["correction"] = B
     sprops["createdSeq"] = ref("Seq")
+    sprops["createdAt"] = ref("Time")
+    sprops["updatedAt"] = ref("Time")
     defs[cap(k) + "Patch"] = obj(pprops, [idf], d=f"What updates of a {k} carry (§3.2): the id, and any other field.")
     defs[cap(k) + "State"] = obj(sprops, [idf] + (["createdSeq"] if k != "session" else []),
-                                 d=f"A {k} as the fold holds it (§3.2), with createdSeq.")
+                                 d=f"A {k} as the fold holds it (§3.2), with createdSeq, createdAt and updatedAt.")
 
 # ---------------------------------------------------------------- updates
 def update(name, *parts, extra_props=None, req=()):

@@ -810,6 +810,24 @@ vec("step-error-cost-times",
         "n:s2": {"stepId": "n:s2", "turnId": "n:t1", "status": "running", "attempt": 2, "retryOf": "n:s1", "output": [],
                  "cost": {"amount": "0.0051", "currency": "USD"}}}}},
      "projection": {"complete": True, "reasons": []}})
+# Entity times (§3.2): createdAt from the creating entry's at, updatedAt from the latest entry that
+# changed the entity; an entry without at, or one rejected whole, sets nothing.
+times_log = [header()] + entries(
+    {"sessionUpdate": "agent_message", "messageId": "n:m1", "content": []},
+    {"sessionUpdate": "agent_message_chunk", "messageId": "n:m1", "content": tpart("a")},
+    {"sessionUpdate": "agent_message_chunk", "messageId": "n:m1", "delta": {"text": "b"}},
+    {"sessionUpdate": "agent_message_chunk", "messageId": "n:m1", "content": tpart("c"), "delta": {"text": "d"}},
+    {"sessionUpdate": "agent_message", "messageId": "n:m2", "content": []})
+for e, at in zip(times_log[1:], ["2026-12-08T10:00:00Z", "2026-12-08T10:00:05.5Z", None, "2026-12-08T10:09:00Z", None]):
+    if at:
+        e["at"] = at
+vec("entity-times",
+    "An entity's createdAt is the at of the entry that created it and its updatedAt the at of the latest entry that changed it; an entry without at, or one rejected whole, sets neither.",
+    ["§3.2"], times_log,
+    {"state": {"entities": {"message": {
+        "n:m1": {"messageId": "n:m1", "content": [tpart("ab")], "createdAt": "2026-12-08T10:00:00Z", "updatedAt": "2026-12-08T10:00:05.5Z"},
+        "n:m2": {"messageId": "n:m2", "content": []}}}},
+     "losses": [{"kind": "invalid", "refs": [ref("message", "n:m1")]}], "schemaInvalidEntries": [4]})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",
