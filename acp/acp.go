@@ -1467,7 +1467,14 @@ func (e *encoder) request(u obj) error {
 			for k, v := range o(res["_meta"]) {
 				meta[k] = v
 			}
-			meta["agentwire"] = mine
+			merged := obj{}
+			for k, v := range o(meta["agentwire"]) { // members kept from the decoded _meta.agentwire
+				merged[k] = v
+			}
+			for k, v := range mine {
+				merged[k] = v
+			}
+			meta["agentwire"] = merged
 			res["_meta"] = meta
 		}
 		e.emit("client", obj{"jsonrpc": "2.0", "id": r["id"], "result": res})

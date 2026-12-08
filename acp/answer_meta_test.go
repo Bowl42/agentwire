@@ -82,4 +82,15 @@ func TestUnknownAgentwireMetaKept(t *testing.T) {
 			t.Errorf("%s lost: %s", want, b)
 		}
 	}
+	// And encoded again, the client's result holds all of it.
+	out, err := Codec{}.Encode(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, _ := json.Marshal(out[len(out)-1].Message)
+	for _, want := range []string{`"future":1`, `"other":2`, `"notes":{"q":"n"}`} {
+		if !strings.Contains(string(r), want) {
+			t.Errorf("%s lost on encoding: %s", want, r)
+		}
+	}
 }
