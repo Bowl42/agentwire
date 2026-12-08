@@ -232,9 +232,11 @@ func TestAgreesWithTheOracle(t *testing.T) {
 			valid++
 		}
 		d, _ := def(k.file, k.path)
-		if (d.Check(v) == nil) != want {
+		// explain must find a failure for every invalid value and none for a valid one: Check's fallback
+		// for a failure explain cannot find must never be needed.
+		if (d.n.explain(v, "") == nil) != want {
 			if fails++; fails <= 20 {
-				t.Errorf("%s#%s: Check and the oracle disagree", k.file, k.path)
+				t.Errorf("%s#%s: explain and the oracle disagree", k.file, k.path)
 			}
 		}
 		if got := mine(t, k, v); got != want {
@@ -337,8 +339,8 @@ func TestValidatesWithoutAllocating(t *testing.T) {
 	}
 	var entries []any
 	for _, v := range corpus(t) {
-		if m, ok := v.(map[string]any); ok && m["update"] != nil && m["seq"] != nil {
-			entries = append(entries, v)
+		if m, ok := v.(map[string]any); ok && m["update"] != nil && m["seq"] != nil && MustOpenDef("Entry").Valid(v) {
+			entries = append(entries, v) // vectors also hold entries invalid on purpose
 		}
 	}
 	if len(entries) < 100 {
@@ -348,7 +350,9 @@ func TestValidatesWithoutAllocating(t *testing.T) {
 	allocs := testing.AllocsPerRun(10, func() {
 		for _, e := range entries {
 			closed.Valid(e)
-			open.Valid(e)
+			if open.Check(e) != nil { // a valid value is checked without allocating too
+				t.Fatal("an entry of the suite is not valid")
+			}
 		}
 	})
 	if allocs != 0 {
