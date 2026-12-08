@@ -693,6 +693,13 @@ vec("redacted-entry",
         {"sessionUpdate": "loss", "kind": "redacted", "refs": [ref("message", "n:u2")]}),
     {"projection": incomplete("redacted", ref("message", "n:u2"), [user_msg("Hi")]),
      "losses": []})
+vec("redacted-entity-referenced",
+    "An entity a redacted copy left out whole and a step's output names: the history reports it redacted, not as a missing reference.",
+    ["§20.8", "§16.6"],
+    [header()] + entries(turn_start("n:t1", "n:u1"), prompt("n:u1", "Hi"),
+        {"sessionUpdate": "loss", "kind": "redacted", "refs": [ref("message", "n:a1")]},
+        step("n:s1", "n:t1", status="completed", output=[href("message", "n:a1")])),
+    {"projection": incomplete("redacted", ref("message", "n:a1"), [user_msg("Hi")])})
 vec("redacted-display-field",
     "A redacted display field does not touch the history: the call is not incomplete and the history stays complete.",
     ["§20.8"],

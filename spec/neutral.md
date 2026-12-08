@@ -2092,7 +2092,11 @@ says what it left out:
 
 - **A field left out** is absent, with an omission record `{field, reason: redacted}` (§20.2) and no `bytes`, `bytesAtLeast` or `sha256`: a size or a digest would let a reader confirm a guess. A semantic field left out makes its entity `incomplete`; a display field left out does not.
 - **An entry left out whole** is a `loss` update of kind `redacted` in its place, with the same `seq`, naming the entities the entry touched (§17).
-- **The history** is incomplete wherever something left out would have reached it. The reason is `redacted`, with the entity's ref (§16.6), in place of `incomplete_entity`, `data_lost`, or a `missing_reference` for a result left out. A redacted display field leaves the history complete.
+- **The history** is incomplete wherever something left out would have reached it. The reason is `redacted`, with the entity's ref (§16.6), in place of `incomplete_entity`, `data_lost`, or a `missing_reference` for a result left out or to an entity whose entries were left out. A redacted display field leaves the history complete.
+
+Package `redact` makes redacted copies: of folded state (`State`), and of a
+log entry by entry (`Redactor`), which leaves out a chunk whose value is
+chosen as a `redacted` loss and drops checkpoints.
 
 A redacted copy is not the original. Digests, checkpoints' state digests
 (§20.6) and duplicate detection (§3.4) see other entries, so the redactor

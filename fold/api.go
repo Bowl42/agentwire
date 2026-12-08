@@ -316,3 +316,31 @@ func sortedKeys(m obj) []string {
 	sort.Strings(out)
 	return out
 }
+
+// SemanticField reports whether a field of an entity kind ("toolCall", "session") is semantic (§20.2): a
+// value left out of it, at the bounds or by redaction, makes the entity incomplete.
+func SemanticField(kind, field string) bool {
+	if kind == "" {
+		return false
+	}
+	return semantic[strings.ToUpper(kind[:1])+kind[1:]+"Patch"][field]
+}
+
+// UpdateEntity names the entity a decoded update is about, as the fold applies it, and false for one
+// about no single entity: a session update, a raw event, a notice.
+func UpdateEntity(u map[string]any) (Ref, bool) { return idOf(u) }
+
+// ChunkField returns the field a chunk update appends to ("content", "summary", "output"), and false for
+// any other update.
+func ChunkField(update string) (string, bool) {
+	if c, ok := chunkOf[update]; ok {
+		return c.field, true
+	}
+	switch update {
+	case "tool_call_content_chunk":
+		return "content", true
+	case "terminal_output_chunk":
+		return "output", true
+	}
+	return "", false
+}

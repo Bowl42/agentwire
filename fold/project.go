@@ -30,7 +30,22 @@ type projector struct {
 	atoms   []atom
 }
 
-func (p *projector) reason(code string, r *Ref) { addReason(&p.reasons, code, r, p.f.lim.LossRecords) }
+func (p *projector) reason(code string, r *Ref) {
+	if code == "missing_reference" && r != nil && p.f.redacted(*r) {
+		return // a redacted copy left it out, which the fold already reports (§20.8)
+	}
+	addReason(&p.reasons, code, r, p.f.lim.LossRecords)
+}
+
+// redacted reports an entity a redacted copy left out entries of: a redacted reason names it.
+func (f *Folder) redacted(r Ref) bool {
+	for _, x := range f.reasons {
+		if x.Code == "redacted" && x.Ref != nil && x.Ref.Kind == r.Kind && x.Ref.ID == r.ID {
+			return true
+		}
+	}
+	return false
+}
 
 func refp(r Ref) *Ref { return &r }
 
