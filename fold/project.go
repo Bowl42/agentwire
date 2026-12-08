@@ -16,6 +16,7 @@ type atom struct {
 	group string
 	parts []any
 	notes obj // for the message's extra.agentwire: what modelwire's Message cannot say (§16.1)
+	extra obj // a whole message's own extra, as an agent stated it (a compaction's replacement)
 }
 
 type itemKey struct {
@@ -406,6 +407,12 @@ func (p *projector) entryParts(r Ref, x any) ([]any, bool) {
 			if ex == nil {
 				ex = obj{}
 			}
+			own, _ := ex["agentwire"].(obj)
+			for k, v := range own {
+				if _, ours := aw[k]; !ours {
+					aw[k] = v
+				}
+			}
 			ex["agentwire"] = aw
 			part["extra"] = ex
 			return []any{part}, true
@@ -429,13 +436,13 @@ func (p *projector) entryParts(r Ref, x any) ([]any, bool) {
 // output adds a step's output as one assistant message (§5.5, §16.1).
 func (p *projector) output(s obj) {
 	sid := str(s["stepId"])
-	// The model of the step, else of its message: what signed reasoning or server-tool payloads in its
+	// The model of the message, else of its step: what signed reasoning or server-tool payloads in its
 	// Parts are valid on (§16.1).
 	notesFor := func(e obj) obj {
 		n := obj{}
-		if m := str(s["model"]); m != "" {
-			n["model"] = m
-		} else if m := str(e["model"]); m != "" {
+		if m := str(e["model"]); m != "" {
+			n["model"] = m // the model that wrote the message, which its signed parts are bound to
+		} else if m := str(s["model"]); m != "" {
 			n["model"] = m
 		}
 		if str(e["status"]) == "cancelled" {
@@ -660,8 +667,9 @@ func (p *projector) compactions() {
 		if replacement, ok := c["replacement"]; ok {
 			for i, m := range list(replacement) {
 				mm, _ := m.(obj)
+				ex, _ := mm["extra"].(obj)
 				head = append(head, atom{ref: cr, part: i, role: str(mm["role"]), group: "c:" + strconv.Itoa(i),
-					parts: list(mm["parts"])})
+					parts: list(mm["parts"]), extra: ex})
 			}
 		} else {
 			role := str(c["summaryRole"])
@@ -722,6 +730,9 @@ func (p *projector) messages() []any {
 			continue
 		}
 		m := obj{"role": a.role, "parts": append([]any{}, a.parts...)}
+		if a.extra != nil {
+			m["extra"] = copyJSON(a.extra)
+		}
 		annotate(m, a.notes)
 		out = append(out, m)
 		prev = a.group

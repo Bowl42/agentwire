@@ -409,3 +409,18 @@ func TestRefusedDeltaLeavesUpdatedAt(t *testing.T) {
 		t.Fatalf("losses %v", f.losses)
 	}
 }
+
+// TestTerminalsClosedByStatusAreNotLive: a terminal that ended by its status holds no live slot, as one
+// that exited does not, so it is never evicted for one (§20.5).
+func TestTerminalsClosedByStatusAreNotLive(t *testing.T) {
+	lim := validate.Defaults()
+	lim.LiveEntities = 2
+	var updates []json.RawMessage
+	for i, st := range []string{"cancelled", "interrupted", "cancelled", "exited"} {
+		updates = append(updates, json.RawMessage(fmt.Sprintf(`{"sessionUpdate":"terminal_update","terminalId":"n:x%d","status":%q}`, i, st)))
+	}
+	f := folder(t, append([]json.RawMessage{json.RawMessage(apiHeader)}, entries(1, updates)...), lim)
+	if len(f.tombOrder) != 0 || len(f.losses) != 0 {
+		t.Fatalf("evicted %v, losses %v", f.tombOrder, f.losses)
+	}
+}

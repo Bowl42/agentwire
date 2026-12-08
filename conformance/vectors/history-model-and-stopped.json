@@ -1,5 +1,5 @@
 {
-  "description": "An answer cut short by a cancel and kept in context is marked stopped in the history, and each assistant message names the model that produced it.",
+  "description": "An answer cut short by a cancel and kept in context is marked stopped in the history, and each assistant message names the model that produced it: its message's own, else its step's.",
   "spec": [
     "§6.3",
     "§16.1"
@@ -118,6 +118,7 @@
         "sessionUpdate": "step_update",
         "stepId": "n:s2",
         "status": "running",
+        "model": "model-alias",
         "turnId": "n:t2"
       }
     },

@@ -100,6 +100,7 @@ var finalStatus = map[string]map[string]bool{
 	"turn":       {"completed": true},
 	"step":       {"completed": true, "failed": true, "cancelled": true},
 	"request":    {"answered": true, "cancelled": true, "expired": true},
+	"terminal":   {"exited": true, "cancelled": true, "interrupted": true},
 	"hookRun":    {"completed": true, "failed": true, "cancelled": true},
 }
 
@@ -1152,11 +1153,10 @@ func cutHead(s string, n int) string {
 }
 
 // live reports whether an entity is still open: a kind with final statuses whose status is not final,
-// or a terminal that has not exited.
+// or a terminal with neither an exit status nor a final status.
 func live(kind string, e obj) bool {
 	if kind == "terminal" {
-		_, exited := e["exitStatus"]
-		return !exited
+		return !closed(kind, e) // an exit status, or a final status (§8)
 	}
 	fs, ok := finalStatus[kind]
 	return ok && !fs[str(e["status"])]

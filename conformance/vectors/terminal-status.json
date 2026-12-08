@@ -1,5 +1,5 @@
 {
-  "description": "A background terminal cancelled, and one whose end is unknown, close without an exit status: later output is late.",
+  "description": "A background terminal cancelled, and one whose end is unknown, close without an exit status: later output is late, and the final status does not go back.",
   "spec": [
     "§8"
   ],
@@ -44,6 +44,22 @@
         "command": "watch",
         "status": "interrupted"
       }
+    },
+    {
+      "seq": "5",
+      "update": {
+        "sessionUpdate": "terminal_update",
+        "terminalId": "n:x1",
+        "status": "running"
+      }
+    },
+    {
+      "seq": "6",
+      "update": {
+        "sessionUpdate": "terminal_output_chunk",
+        "terminalId": "n:x1",
+        "data": "after"
+      }
     }
   ],
   "expect": {
@@ -69,6 +85,24 @@
       }
     },
     "losses": [
+      {
+        "kind": "late_chunk",
+        "refs": [
+          {
+            "kind": "terminal",
+            "id": "n:x1"
+          }
+        ]
+      },
+      {
+        "kind": "conflict",
+        "refs": [
+          {
+            "kind": "terminal",
+            "id": "n:x1"
+          }
+        ]
+      },
       {
         "kind": "late_chunk",
         "refs": [

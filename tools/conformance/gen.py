@@ -353,6 +353,14 @@ vec("compaction-context-summary",
                          turn_start("n:t3", "n:u3"), prompt("n:u3", "three")),
     {"projection": complete(user_msg("Summary of turn one, for user1@example.invalid."), user_msg("two"),
                             asst(text("second answer")), user_msg("three"))})
+vec("compaction-replacement-keeps-extra",
+    "The messages a compaction states it replaced the range with keep their own extra in the history.",
+    ["§12", "§16.1"],
+    [header()] + entries(*two_turns, compaction(summary=None, summaryRole=None, retained=None,
+        replacement=[{"role": "user", "parts": [text("Recap.")], "extra": {"native": {"kind": "recap"}}}]),
+        turn_start("n:t3", "n:u3"), prompt("n:u3", "three")),
+    {"projection": complete({"role": "user", "parts": [text("Recap.")], "extra": {"native": {"kind": "recap"}}},
+                            user_msg("two"), asst(text("second answer")), user_msg("three"))})
 vec("compaction-retained-unknown",
     "A summary-based compaction without a statement of what it retained is not reconstructible.",
     ["§12", "§16.6"],
@@ -858,7 +866,7 @@ vec("data-release-request",
         "permission": release, "expiresAt": "2026-12-08T10:05:00Z"}}}},
      "projection": {"complete": True, "reasons": []}})
 # Media whose bytes the host holds outside the log, by digest (§6.1).
-held = {"type": "image", "media": {"mime_type": "image/png", "filename": "shot.png"}}
+held = {"type": "image", "media": {"mime_type": "image/png", "filename": "shot.png"}, "extra": {"agentwire": {"note": "kept"}}}
 held_meta = {"sha256": "c" * 64, "size": 48213}
 vec("media-held-by-host",
     "An image without data, url or file id whose meta gives its digest is held by the host: it enters the history without its bytes, and the projection says where with external_content.",
@@ -867,7 +875,7 @@ vec("media-held-by-host",
         {"sessionUpdate": "user_message", "messageId": "n:u1", "delivery": "prompt", "deliveryState": "delivered",
          "content": [tpart("What is this?"), part(held, meta=held_meta)]}),
     {"projection": {"messages": [{"role": "user", "parts": [text("What is this?"),
-        dict(held, extra={"agentwire": held_meta})]}], "complete": False,
+        dict(held, extra={"agentwire": dict(held_meta, note="kept")})]}], "complete": False,
                     "reasons": [{"code": "external_content", "ref": ref("message", "n:u1")}]}})
 vec("media-without-bytes-or-digest",
     "An image with neither bytes nor a digest says nothing of where its bytes are: it is not external content.",
@@ -878,7 +886,7 @@ vec("media-without-bytes-or-digest",
     {"projection": {"messages": [{"role": "user", "parts": [held]}], "complete": True, "reasons": []}})
 # What the history's messages cannot say in modelwire's terms, in extra.agentwire (§16.1).
 vec("history-model-and-stopped",
-    "An answer cut short by a cancel and kept in context is marked stopped in the history, and each assistant message names the model that produced it.",
+    "An answer cut short by a cancel and kept in context is marked stopped in the history, and each assistant message names the model that produced it: its message's own, else its step's.",
     ["§6.3", "§16.1"],
     [header()] + entries(turn_start("n:t1", "n:u1"), prompt("n:u1", "Write a story"),
         step("n:s1", "n:t1", status="running", model="model-a"),
@@ -886,7 +894,7 @@ vec("history-model-and-stopped",
          "cancelledKept": True, "content": [tpart("Once upon")]},
         step("n:s1", "n:t1", status="cancelled", output=[href("message", "n:a1")]),
         turn_start("n:t2", "n:u2"), prompt("n:u2", "Go on"),
-        step("n:s2", "n:t2", status="running"),
+        step("n:s2", "n:t2", status="running", model="model-alias"),
         {"sessionUpdate": "agent_message", "messageId": "n:a2", "stepId": "n:s2", "status": "final", "model": "model-b",
          "content": [tpart("a time")]},
         step("n:s2", "n:t2", status="completed", output=[href("message", "n:a2")])),
@@ -896,17 +904,20 @@ vec("history-model-and-stopped",
         dict(asst(text("a time")), extra={"agentwire": {"model": "model-b"}}))})
 # A terminal's end, where it has no exit status (§8).
 vec("terminal-status",
-    "A background terminal cancelled, and one whose end is unknown, close without an exit status: later output is late.",
+    "A background terminal cancelled, and one whose end is unknown, close without an exit status: later output is late, and the final status does not go back.",
     ["§8"],
     [header()] + entries(
         {"sessionUpdate": "terminal_update", "terminalId": "n:x1", "command": "serve", "status": "running"},
         {"sessionUpdate": "terminal_update", "terminalId": "n:x1", "status": "cancelled"},
         {"sessionUpdate": "terminal_output_chunk", "terminalId": "n:x1", "data": "late"},
-        {"sessionUpdate": "terminal_update", "terminalId": "n:x2", "command": "watch", "status": "interrupted"}),
+        {"sessionUpdate": "terminal_update", "terminalId": "n:x2", "command": "watch", "status": "interrupted"},
+        {"sessionUpdate": "terminal_update", "terminalId": "n:x1", "status": "running"},
+        {"sessionUpdate": "terminal_output_chunk", "terminalId": "n:x1", "data": "after"}),
     {"state": {"entities": {"terminal": {
         "n:x1": {"terminalId": "n:x1", "command": "serve", "status": "cancelled"},
         "n:x2": {"terminalId": "n:x2", "command": "watch", "status": "interrupted"}}}},
-     "losses": [{"kind": "late_chunk", "refs": [ref("terminal", "n:x1")]}]})
+     "losses": [{"kind": "late_chunk", "refs": [ref("terminal", "n:x1")]}, {"kind": "conflict", "refs": [ref("terminal", "n:x1")]},
+                {"kind": "late_chunk", "refs": [ref("terminal", "n:x1")]}]})
 other_ref = {"kind": "message", "id": "n:u9", "sessionId": "n:other-session"}
 vec("cross-session-reference",
     "A reference into another session is not resolved to a same-id entity of this log.",

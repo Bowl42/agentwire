@@ -1567,7 +1567,7 @@ only `complete`.
 **Annotations.** What modelwire's Message and Part cannot say, the
 projection puts under their `extra.agentwire`:
 
-- on an assistant message, `model`: the model of its step, else of its message. Signed reasoning and server-tool payloads in it are valid only on that model;
+- on an assistant message, `model`: the model of the message that wrote it, else of its step. Signed reasoning and server-tool payloads in it are valid only on that model;
 - on an assistant message, `stopped: true` where it holds a message cut short by a cancel and kept in context (§6.3), so the next request can say the reply was stopped;
 - on a Part of media the host holds (§6.1), its `sha256` and `size`.
 

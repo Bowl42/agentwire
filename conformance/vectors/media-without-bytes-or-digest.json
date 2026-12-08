@@ -35,6 +35,11 @@
               "media": {
                 "mime_type": "image/png",
                 "filename": "shot.png"
+              },
+              "extra": {
+                "agentwire": {
+                  "note": "kept"
+                }
               }
             }
           }
@@ -53,6 +58,11 @@
               "media": {
                 "mime_type": "image/png",
                 "filename": "shot.png"
+              },
+              "extra": {
+                "agentwire": {
+                  "note": "kept"
+                }
               }
             }
           ]
