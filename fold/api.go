@@ -33,9 +33,20 @@ func (f *Folder) Entity(r Ref) (json.RawMessage, bool) {
 	return encode(e), true
 }
 
-// Changed returns the entities changed since it was last called, each once, sorted by kind and id, and
-// forgets them: those an entry created or changed, the session when it changed, and those the fold
-// evicted or replaced from a checkpoint. An entity Entity no longer gives was removed.
+// WatchChanges starts recording which entities change, for Changed. A Folder that is never asked keeps no
+// such record. The record holds each entity, tombstone or the session once, so it is bounded as they are.
+func (f *Folder) WatchChanges() { f.watch = true }
+
+func (f *Folder) changedRef(r Ref) {
+	if f.watch {
+		f.changed[r] = true
+	}
+}
+
+// Changed returns the entities changed since it was last called, or since WatchChanges, each once,
+// sorted by kind and id, and forgets them: those an entry created or applied to, the session when it
+// changed, and those the fold evicted or replaced from a checkpoint. An entity Entity no longer gives was
+// removed.
 func (f *Folder) Changed() []Ref {
 	out := make([]Ref, 0, len(f.changed))
 	for r := range f.changed {
@@ -66,7 +77,14 @@ func (f *Folder) Projection() (json.RawMessage, []Loss) {
 // fails when they differ, so a field added to Folder is not left shared between a Folder and its clone.
 const clonedFields = "lim codec sessionID exact unreported stated session sessionSize ents reasonsBytes lossesBytes " +
 	"tombBytes sizes total live lists builders tombstones tombOrder losses reasons requires authoritative stopped " +
-	"at dirty isDirty changed issues issueKinds refused lastSeq haveSeq window ring cp"
+	"at dirty isDirty changed watch issues issueKinds refused lastSeq haveSeq window ring cp"
+
+// The fields of the structs inside Folder that Clone copies, held to their declarations likewise.
+const (
+	clonedCheckpointFields = "restoring from restored asOf asm order buffer bufBytes prevSeq pendingChildren"
+	clonedAssemblyFields   = "id bytes asOf parts digest got bad reported snapshot"
+	clonedBufferedFields   = "e seq size"
+)
 
 // Clone returns an independent copy of the Folder: feeding either changes nothing of the other. A writer
 // clones before applying entries it may yet abandon (an aborted transaction) and keeps the clone if it
@@ -194,7 +212,8 @@ func (e *CheckpointRefused) Error() string {
 }
 
 // EntryMargin is what each checkpoint part leaves of the encoded-update bound for the entry that carries
-// it: its seq, and an at or turnId a writer adds.
+// it: its seq (up to 20 digits) and an at, with the entry's frame. A checkpoint belongs to no turn, so its
+// entries carry no turnId.
 const EntryMargin = 128
 
 // Checkpoint writes the fold's state as of the last entry fed as a checkpoint (§20.6): the updates of its
@@ -266,15 +285,21 @@ func (f *Folder) Checkpoint(id string) ([]json.RawMessage, error) {
 	var groups [][]member
 	cur, used, kinds := []member(nil), 0, map[string]bool{}
 	base := frame(head)
+	if base > limit {
+		return nil, &CheckpointRefused{Reason: "the session and the fold's records alone do not fit a part"}
+	}
 	for _, m := range members {
+		wrap := 1 + len(encode(m.kind)) + 1 + len("{}") // ,"kind":{} around the kind's members
 		add := m.size
 		if !kinds[m.kind] {
-			add += 1 + len(encode(m.kind)) + 1 + len("{}") // ,"kind":{} around the kind's members
+			add += wrap
 		}
-		if len(cur) > 0 && base+used+add > limit {
+		// A part that cannot take the entity is closed, part 1 even with no entity, holding the records
+		// alone; an entity that does not fit an empty later part cannot be held.
+		if base+used+add > limit && (len(cur) > 0 || len(groups) == 0) {
 			groups = append(groups, cur)
 			cur, used, kinds, base = nil, 0, map[string]bool{}, frame(obj{})
-			add = m.size + 1 + len(encode(m.kind)) + 1 + len("{}")
+			add = m.size + wrap
 		}
 		if base+add > limit {
 			return nil, &CheckpointRefused{Ref: Ref{Kind: m.kind, ID: m.id}}

@@ -92,7 +92,8 @@ type Folder struct {
 	at      string       // the at of the entry being applied, "" where it has none
 	dirty   []Ref        // entities the entry being applied changed, once each
 	isDirty map[Ref]bool // their set
-	changed map[Ref]bool // entities changed since Changed last drained them
+	changed map[Ref]bool // entities changed since Changed last drained them, once watched
+	watch   bool         // WatchChanges was called
 
 	issues     int      // what feeding recorded against entries: losses, unknown kinds and fields
 	issueKinds []string // those of the entry being fed strictly, bounded
@@ -319,7 +320,7 @@ func (f *Folder) enforce() {
 
 func (f *Folder) sizeSession() {
 	f.sessionSize = int(canonicalSize(f.session))
-	f.changed[f.sessionRef()] = true
+	f.changedRef(f.sessionRef())
 }
 
 // Feed folds one entry, given as its encoded line.
@@ -465,17 +466,17 @@ func (f *Folder) stamp(seq string) {
 
 // setTime sets a time member of an entity and returns how much its canonical form grew.
 func setTime(e obj, field, at string) int {
-	old, had := e[field].(string)
+	old, had := e[field]
 	e[field] = at
 	if had {
-		return int(escLen(at) - escLen(old))
+		return int(canonicalSize(at) - canonicalSize(old))
 	}
 	return 1 + int(escLen(field)) + 3 + int(escLen(at)) + 2 // ,"field":"at"
 }
 
 // note records an entity the entry being applied changed.
 func (f *Folder) note(r Ref) {
-	f.changed[r] = true
+	f.changedRef(r)
 	if !f.isDirty[r] {
 		f.isDirty[r] = true
 		f.dirty = append(f.dirty, r)

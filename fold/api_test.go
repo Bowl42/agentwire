@@ -135,6 +135,7 @@ func TestChangedAndEntity(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	f.WatchChanges()
 	f.Feed(log[1])
 	if got := f.Changed(); !reflect.DeepEqual(got, []Ref{{Kind: "session", ID: "n:s"}}) {
 		t.Fatalf("after a session update: %v", got)
@@ -176,9 +177,14 @@ func TestProjectionIsNotTerminal(t *testing.T) {
 	log := apiLog(2)
 	f := folder(t, log[:10], validate.Defaults())
 	p1, l1 := f.Projection()
-	p2, _ := f.Projection()
-	if string(p1) != string(p2) {
+	p2, l2 := f.Projection()
+	if string(p1) != string(p2) || !reflect.DeepEqual(l1, l2) {
 		t.Fatal("two projections differ")
+	}
+	c := f.Clone()
+	c.endCheckpoints()
+	if want := c.End(); string(want.Projection) != string(p1) || !reflect.DeepEqual(want.Losses, l1) {
+		t.Fatalf("Projection gave %v, End would give %v", l1, want.Losses)
 	}
 	for _, e := range log[10:] {
 		f.Feed(e)
@@ -188,7 +194,6 @@ func TestProjectionIsNotTerminal(t *testing.T) {
 	if string(end.Projection) != string(whole.Projection) || string(end.State) != string(whole.State) {
 		t.Fatal("projecting changed the fold")
 	}
-	_ = l1
 }
 
 // TestCloneIsIndependent: a clone folds on as the original would, and neither sees the other's entries.
@@ -227,6 +232,19 @@ func TestCloneCoversEveryField(t *testing.T) {
 	if got := strings.Join(names, " "); got != clonedFields {
 		t.Fatalf("Folder's fields are\n%s\nClone copies\n%s", got, clonedFields)
 	}
+	for _, x := range []struct {
+		v    any
+		want string
+	}{{checkpoints{}, clonedCheckpointFields}, {assembly{}, clonedAssemblyFields}, {buffered{}, clonedBufferedFields}} {
+		ty := reflect.TypeOf(x.v)
+		var fs []string
+		for i := 0; i < ty.NumField(); i++ {
+			fs = append(fs, ty.Field(i).Name)
+		}
+		if got := strings.Join(fs, " "); got != x.want {
+			t.Errorf("%s's fields are\n%s\nClone copies\n%s", ty.Name(), got, x.want)
+		}
+	}
 }
 
 func errorsAs(err error, target **CheckpointRefused) bool {
@@ -246,7 +264,14 @@ func TestChangedNamesEvictions(t *testing.T) {
 	for i := 0; i < 6; i++ {
 		updates = append(updates, json.RawMessage(fmt.Sprintf(`{"sessionUpdate":"tool_call_update","toolCallId":"n:p%d","status":"pending"}`, i)))
 	}
-	f := folder(t, append([]json.RawMessage{json.RawMessage(apiHeader)}, entries(1, updates)...), lim)
+	f, err := New(json.RawMessage(apiHeader), lim)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.WatchChanges()
+	for _, e := range entries(1, updates) {
+		f.Feed(e)
+	}
 	changed := map[Ref]bool{}
 	for _, r := range f.Changed() {
 		changed[r] = true
@@ -260,6 +285,75 @@ func TestChangedNamesEvictions(t *testing.T) {
 		}
 		if _, ok := f.Entity(r); ok {
 			t.Errorf("evicted %v still given", r)
+		}
+	}
+}
+
+// TestChangesAreOptIn: a Folder records changes only once WatchChanges is called, so a fold that never
+// asks keeps no such set.
+func TestChangesAreOptIn(t *testing.T) {
+	f := folder(t, apiLog(3), validate.Defaults())
+	if len(f.changed) != 0 {
+		t.Fatalf("%d changes recorded without watching", len(f.changed))
+	}
+	f.WatchChanges()
+	f.Feed(entries(uint64(len(apiLog(3))), []json.RawMessage{json.RawMessage(`{"sessionUpdate":"agent_message","messageId":"n:x","content":[]}`)})[0])
+	if got := f.Changed(); len(got) != 1 || got[0] != (Ref{Kind: "message", ID: "n:x"}) {
+		t.Fatalf("watching: %v", got)
+	}
+}
+
+// TestReaderSetFieldsAreNotUpdates: createdSeq, createdAt and updatedAt are the reader's; an update that
+// carries one is invalid there, and the times stay the entries' (§3.2), sizes exact.
+func TestReaderSetFieldsAreNotUpdates(t *testing.T) {
+	log := []json.RawMessage{json.RawMessage(apiHeader),
+		json.RawMessage(`{"seq":"1","update":{"sessionUpdate":"agent_message","messageId":"n:m","content":[],"createdAt":5,"updatedAt":"2000-01-01T00:00:00Z"}}`),
+		json.RawMessage(`{"seq":"2","at":"2026-12-08T10:00:00Z","update":{"sessionUpdate":"agent_message","messageId":"n:m","status":"final"}}`)}
+	f := folder(t, log, validate.Defaults())
+	if err := checkSizes(f); err != nil {
+		t.Fatal(err)
+	}
+	e := f.ents["message"]["n:m"]
+	if _, ok := e["createdAt"]; ok {
+		t.Errorf("createdAt from an update: %v", e)
+	}
+	if e["updatedAt"] != "2026-12-08T10:00:00Z" {
+		t.Errorf("updatedAt %v", e["updatedAt"])
+	}
+	if len(f.losses) != 2 || f.losses[0].Kind != "invalid" || f.losses[1].Kind != "invalid" {
+		t.Errorf("losses %v, want one invalid for each reader-set field", f.losses)
+	}
+}
+
+// TestLateChunkLeavesUpdatedAt: a chunk refused as late changes nothing, its time included.
+func TestLateChunkLeavesUpdatedAt(t *testing.T) {
+	log := []json.RawMessage{json.RawMessage(apiHeader),
+		json.RawMessage(`{"seq":"1","at":"2026-12-08T10:00:00Z","update":{"sessionUpdate":"agent_message","messageId":"n:m","status":"final","content":[]}}`),
+		json.RawMessage(`{"seq":"2","at":"2026-12-08T10:09:00Z","update":{"sessionUpdate":"agent_message_chunk","messageId":"n:m","delta":{"text":"late"}}}`)}
+	f := folder(t, log, validate.Defaults())
+	if got := f.ents["message"]["n:m"]["updatedAt"]; got != "2026-12-08T10:00:00Z" {
+		t.Fatalf("updatedAt %v after a late chunk", got)
+	}
+}
+
+// TestCheckpointHeadInItsOwnPart: records too many to share part 1 with a large entity go in a part of
+// their own, and the entity in the next; records no part can hold refuse the checkpoint as such.
+func TestCheckpointHeadInItsOwnPart(t *testing.T) {
+	lim := validate.Defaults()
+	lim.EncodedUpdate = 1200
+	log := []json.RawMessage{json.RawMessage(apiHeader),
+		json.RawMessage(`{"seq":"1","update":{"sessionUpdate":"agent_message","messageId":"n:big","status":"final","content":[{"kind":"part","part":{"type":"text","text":"` + strings.Repeat("y", 600) + `"}}]}}`),
+		json.RawMessage(`{"seq":"2","update":{"sessionUpdate":"agent_message_chunk","messageId":"n:big","delta":{"text":"a"}}}`),
+		json.RawMessage(`{"seq":"3","update":{"sessionUpdate":"agent_message_chunk","messageId":"n:big","delta":{"text":"b"}}}`)}
+	f := folder(t, log, lim)
+	parts, err := f.Checkpoint("n:cp1")
+	if err != nil {
+		t.Fatalf("refused: %v", err)
+	}
+	whole, _ := Fold(append(append([]json.RawMessage{}, log...), entries(4, parts)...), lim)
+	for _, l := range whole.Losses {
+		if l.Kind == "seq_conflict" || l.Kind == "unreadable" {
+			t.Fatalf("the checkpoint does not check: %v", whole.Losses)
 		}
 	}
 }

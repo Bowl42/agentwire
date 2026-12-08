@@ -358,6 +358,10 @@ func (f *Folder) patch(kind, patchDef string, e, u obj, r Ref, created, valid bo
 		if k == "sessionUpdate" || k == "correction" {
 			continue
 		}
+		if k == "createdSeq" || k == "createdAt" || k == "updatedAt" {
+			f.loss("invalid", refs...) // the reader's to set (§3.2), not an update's
+			continue
+		}
 		class, known := classes[k]
 		if class == "identity" {
 			continue
@@ -1196,7 +1200,7 @@ func (f *Folder) evictOldest(keep Ref) bool {
 		return false
 	}
 	delete(f.ents[best.Kind], best.ID)
-	f.changed[best] = true
+	f.changedRef(best)
 	f.total -= f.sizes[best]
 	delete(f.sizes, best)
 	delete(f.live, best)

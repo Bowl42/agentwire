@@ -104,7 +104,9 @@ func (f *Folder) settleBy(r Ref, e obj, created bool, delta int) {
 	if f.ents[r.Kind][r.ID] == nil {
 		return
 	}
-	f.note(r)
+	if delta != 0 || created {
+		f.note(r) // an incremental change of no size changed nothing: a late chunk, say
+	}
 	f.sizes[r] += delta
 	f.total += delta
 	f.track(r, e)

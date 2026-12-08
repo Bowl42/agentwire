@@ -282,7 +282,7 @@ func (f *Folder) restore(a *assembly, state obj) {
 		f.lists, f.builders = map[fieldKey]*listSize{}, map[partKey]*strings.Builder{}
 		for kind, m := range f.ents {
 			for id := range m {
-				f.changed[Ref{Kind: kind, ID: id}] = true
+				f.changedRef(Ref{Kind: kind, ID: id})
 			}
 		}
 		kinds := make([]string, 0, len(ents))
@@ -304,7 +304,7 @@ func (f *Folder) restore(a *assembly, state obj) {
 				r := Ref{Kind: kind, ID: id}
 				f.boundEntity(kind, eo, r) // every bound applies to restored values too (§20.7)
 				km[id] = eo
-				f.changed[r] = true
+				f.changedRef(r)
 				f.sizes[r] = int(canonicalSize(eo))
 				f.total += f.sizes[r]
 			}
