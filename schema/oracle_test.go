@@ -231,6 +231,12 @@ func TestAgreesWithTheOracle(t *testing.T) {
 		if want {
 			valid++
 		}
+		d, _ := def(k.file, k.path)
+		if (d.Check(v) == nil) != want {
+			if fails++; fails <= 20 {
+				t.Errorf("%s#%s: Check and the oracle disagree", k.file, k.path)
+			}
+		}
 		if got := mine(t, k, v); got != want {
 			if fails++; fails <= 20 {
 				b, _ := json.Marshal(v)
