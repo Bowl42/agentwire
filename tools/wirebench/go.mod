@@ -1,6 +1,6 @@
 module github.com/Bowl42/agentwire/tools/wirebench
 
-go 1.25
+go 1.27.5
 
 replace github.com/Bowl42/agentwire => ../..
 

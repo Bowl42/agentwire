@@ -1,6 +1,6 @@
 module github.com/Bowl42/agentwire/tools/mwschema
 
-go 1.24
+go 1.27.5
 
 require (
 	github.com/Bowl42/modelwire v0.4.0
