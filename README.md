@@ -1,5 +1,7 @@
 # agentwire
 
+> All earlier versions are obsolete. Please use v0.6.0 or later.
+
 A neutral form for conversations with coding agents, and codecs between it
 and each agent's own protocol: Claude Code, Codex, the Agent Client
 Protocol (ACP) and pi. Message content is modelwire's neutral content;
